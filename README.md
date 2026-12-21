@@ -1,0 +1,52 @@
+# Truck Smash
+
+A monster truck game for little builders (made for a 4-year-old).
+
+Each truck goes through four steps:
+
+1. **Build** – drag the parts (tyres, body, cab, roll bar, flames…) onto the truck shape. They snap into place.
+2. **Bolt** – tap or twist the glowing bolts with a finger until they click tight. Then the engine revs.
+3. **Paint** – pick a colour blob and tap (or rub) the body, cab, rims and more.
+4. **Smash** – hold the green **GO** pedal, tap the orange arrow to jump, fly off ramps and crush junk cars. Reach the checkered flag to win a star.
+
+There are 6 trucks, each one with a few more parts than the last. No ads, no internet, no in-app purchases, no tracking.
+
+Coded by Chris Esquivel.
+
+## Get the app on your phone
+
+Every push to `main` builds a new APK automatically (GitHub Actions):
+
+1. Open the repo's **Releases** page (right side of the repo page on GitHub).
+2. On the newest "Truck Smash build", download **app-release.apk** on the Android phone.
+3. Open it and allow "install from this source" when Android asks.
+
+The same APK is also attached to each run on the **Actions** tab.
+
+## Run it from Android Studio
+
+Needs Flutter 3.24 or newer.
+
+```bash
+flutter create --platforms=android --org com.chrisesquivel --project-name truck_smash .
+flutter pub get
+flutter run
+```
+
+The first command only adds the `android/` folder; it does not touch the game code. (That folder is not kept in git; the build robot makes it fresh each time.)
+
+## Where things are
+
+| File | What it does |
+|---|---|
+| `lib/trucks.dart` | The 6 trucks, their parts and all the truck drawing |
+| `lib/game_screen.dart` | Build, bolt and paint steps |
+| `lib/smash_screen.dart` | The driving and smashing game |
+| `lib/home_screen.dart` | Truck picker with stars |
+| `lib/scenery.dart` | Sky, hills and dirt track |
+| `lib/sfx.dart` | Sound effects (files in `assets/sounds/`) |
+| `android_res/` | App icon |
+
+Want a new truck? Add one to `truckLevels` in `lib/trucks.dart`. Want a longer track? Edit the car and ramp lists at the top of `_SmashScreenState`.
+
+Font: Fredoka (SIL Open Font License, see `assets/fonts/OFL.txt`). Sounds were generated for this project.

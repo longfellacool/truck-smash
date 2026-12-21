@@ -1,0 +1,202 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import 'game_screen.dart';
+import 'progress.dart';
+import 'scenery.dart';
+import 'sfx.dart';
+import 'trucks.dart';
+import 'ui.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _anim = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 4),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _anim.dispose();
+    super.dispose();
+  }
+
+  Future<void> _open(int level) async {
+    Sfx.play('honk');
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => GameScreen(levelIndex: level)),
+    );
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: AnimatedBuilder(
+        animation: _anim,
+        builder: (context, _) {
+          final t = _anim.value * 4;
+          return Stack(
+            children: [
+              Positioned.fill(
+                child: CustomPaint(painter: SceneryPainter(time: t * 3)),
+              ),
+              SafeArea(
+                child: LayoutBuilder(builder: (context, cons) {
+                  final h = cons.maxHeight;
+                  final titleSize = math.min(64.0, h * 0.15);
+                  return Column(
+                    children: [
+                      SizedBox(height: h * 0.03),
+                      Transform.rotate(
+                        angle: math.sin(t * math.pi) * 0.02,
+                        child: OutlinedText('TRUCK SMASH', size: titleSize),
+                      ),
+                      SizedBox(height: h * 0.03),
+                      Expanded(
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          padding: EdgeInsets.fromLTRB(24, 4, 24, h * 0.06),
+                          itemCount: truckLevels.length,
+                          separatorBuilder: (_, __) => const SizedBox(width: 20),
+                          itemBuilder: (context, i) => _LevelCard(
+                            index: i,
+                            time: t,
+                            onTap: () => _open(i),
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                }),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _LevelCard extends StatelessWidget {
+  const _LevelCard({
+    required this.index,
+    required this.time,
+    required this.onTap,
+  });
+
+  final int index;
+  final double time;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final level = truckLevels[index];
+    final done = Progress.isDone(index);
+    return LayoutBuilder(builder: (context, cons) {
+      final h = cons.maxHeight;
+      final w = h * 1.15;
+      return GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: w,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: level.color.withOpacity(0.9), width: 5),
+            boxShadow: const [
+              BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 6)),
+            ],
+          ),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(10, 18, 10, 0),
+                        child: CustomPaint(
+                          size: Size.infinite,
+                          painter: _CardTruckPainter(
+                            level: level,
+                            colors: Progress.colorsFor(index),
+                            hop: math.max(0.0, math.sin((time + index * 0.6) * math.pi)) * 6,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Text(
+                        level.name,
+                        style: fredoka(math.min(22.0, h * 0.1),
+                            color: const Color(0xFF4E342E)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Positioned(
+                left: 10,
+                top: 10,
+                child: Container(
+                  width: 36,
+                  height: 36,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: level.color, shape: BoxShape.circle),
+                  child: Text('${index + 1}', style: fredoka(20)),
+                ),
+              ),
+              if (done)
+                const Positioned(
+                  right: 8,
+                  top: 6,
+                  child: Icon(Icons.star_rounded, color: Color(0xFFFFC107), size: 44),
+                ),
+            ],
+          ),
+        ),
+      );
+    });
+  }
+}
+
+class _CardTruckPainter extends CustomPainter {
+  _CardTruckPainter({required this.level, required this.colors, required this.hop});
+
+  final TruckLevel level;
+  final Map<String, Color> colors;
+  final double hop;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = math.min(size.width / kTruckW, size.height / kTruckH);
+    final ox = (size.width - kTruckW * s) / 2;
+    final oy = (size.height - kTruckH * s) / 2;
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(size.width / 2, oy + 270 * s),
+        width: 360 * s,
+        height: 16 * s,
+      ),
+      Paint()..color = Colors.black.withOpacity(0.12),
+    );
+    canvas.save();
+    canvas.translate(ox, oy - hop);
+    canvas.scale(s);
+    paintTruck(canvas, level, colors);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _CardTruckPainter old) => true;
+}
