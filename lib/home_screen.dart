@@ -1,10 +1,12 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'game_screen.dart';
 import 'progress.dart';
+import 'puzzle_screen.dart';
 import 'scenery.dart';
 import 'sfx.dart';
 import 'trucks.dart';
@@ -57,6 +59,14 @@ class _HomeScreenState extends State<HomeScreen>
     if (mounted) setState(() {});
   }
 
+  Future<void> _openPuzzle(int puzzle) async {
+    Sfx.play('pop');
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => PuzzleScreen(puzzleIndex: puzzle)),
+    );
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -85,13 +95,18 @@ class _HomeScreenState extends State<HomeScreen>
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
                           padding: EdgeInsets.fromLTRB(24, 4, 24, h * 0.06),
-                          itemCount: truckLevels.length,
+                          itemCount: truckLevels.length + puzzleLevels.length,
                           separatorBuilder: (_, __) => const SizedBox(width: 20),
-                          itemBuilder: (context, i) => _LevelCard(
-                            index: i,
-                            time: t,
-                            onTap: () => _open(i),
-                          ),
+                          itemBuilder: (context, i) => i < truckLevels.length
+                              ? _LevelCard(
+                                  index: i,
+                                  time: t,
+                                  onTap: () => _open(i),
+                                )
+                              : _PuzzleCard(
+                                  index: i - truckLevels.length,
+                                  onTap: () => _openPuzzle(i - truckLevels.length),
+                                ),
                         ),
                       ),
                     ],
@@ -268,4 +283,137 @@ class _CardTruckPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _CardTruckPainter old) => true;
+}
+
+class _PuzzleCard extends StatelessWidget {
+  const _PuzzleCard({required this.index, required this.onTap});
+
+  final int index;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final puzzle = puzzleLevels[index];
+    final done = Progress.isDone(puzzleProgressIndex(index));
+    const accent = Color(0xFF7E57C2);
+    return LayoutBuilder(builder: (context, cons) {
+      final h = cons.maxHeight;
+      final w = h * 1.15;
+      return GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: w,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: accent, width: 5),
+            boxShadow: const [
+              BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 6)),
+            ],
+          ),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 52, 12, 4),
+                        child: CustomPaint(
+                          size: Size.infinite,
+                          painter: _PuzzleThumbPainter(
+                            puzzleImage(index),
+                            puzzle.cols,
+                            puzzle.rows,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Text(
+                        puzzle.name,
+                        style: fredoka(math.min(22.0, h * 0.1),
+                            color: const Color(0xFF4E342E)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Positioned(
+                left: 10,
+                top: 10,
+                child: Container(
+                  width: 36,
+                  height: 36,
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(color: accent, shape: BoxShape.circle),
+                  child: Text('${truckLevels.length + index + 1}', style: fredoka(20)),
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 12,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.extension_rounded, color: accent, size: 28),
+                    const SizedBox(width: 4),
+                    Text('${puzzle.pieces}', style: fredoka(24, color: accent)),
+                  ],
+                ),
+              ),
+              if (done)
+                const Positioned(
+                  right: 8,
+                  top: 6,
+                  child: Icon(Icons.star_rounded, color: Color(0xFFFFC107), size: 44),
+                ),
+            ],
+          ),
+        ),
+      );
+    });
+  }
+}
+
+class _PuzzleThumbPainter extends CustomPainter {
+  _PuzzleThumbPainter(this.image, this.cols, this.rows);
+
+  final ui.Image image;
+  final int cols;
+  final int rows;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final iw = image.width.toDouble();
+    final ih = image.height.toDouble();
+    final s = math.min(size.width / iw, size.height / ih);
+    final dst = Rect.fromCenter(
+      center: size.center(Offset.zero),
+      width: iw * s,
+      height: ih * s,
+    );
+    final rr = RRect.fromRectAndRadius(dst, const Radius.circular(10));
+    canvas.save();
+    canvas.clipRRect(rr);
+    canvas.drawImageRect(image, Rect.fromLTWH(0, 0, iw, ih), dst,
+        Paint()..filterQuality = FilterQuality.medium);
+    final line = Paint()
+      ..color = Colors.white
+      ..strokeWidth = 2;
+    for (var c = 1; c < cols; c++) {
+      final x = dst.left + dst.width * c / cols;
+      canvas.drawLine(Offset(x, dst.top), Offset(x, dst.bottom), line);
+    }
+    for (var r = 1; r < rows; r++) {
+      final y = dst.top + dst.height * r / rows;
+      canvas.drawLine(Offset(dst.left, y), Offset(dst.right, y), line);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _PuzzleThumbPainter old) => old.image != image;
 }

@@ -11,7 +11,7 @@ Each truck goes through four steps:
 
 Finishing a build gets a spoken cheer too (it uses the phone's own text-to-speech voice). To change the name, edit `kPlayerName` in `lib/voice.dart`.
 
-There are 6 trucks, each one with a few more parts than the last. No ads, no internet, no in-app purchases, no tracking.
+There are 6 trucks, each one with a few more parts than the last. After truck 6 come 4 monster truck jigsaw puzzles with 4, 6, 9 and 12 pieces. No ads, no internet, no in-app purchases, no tracking.
 
 Coded by Chris Esquivel.
 
@@ -50,6 +50,7 @@ The first command only adds the `android/` folder; it does not touch the game co
 | `lib/trucks.dart` | The 6 trucks, their parts and all the truck drawing |
 | `lib/game_screen.dart` | Build, bolt and paint steps |
 | `lib/smash_screen.dart` | The driving and smashing game |
+| `lib/puzzle_screen.dart` | The 4 jigsaw puzzles and their pictures |
 | `lib/home_screen.dart` | Truck picker with stars |
 | `lib/scenery.dart` | Sky, hills and dirt track |
 | `lib/sfx.dart` | Sound effects (files in `assets/sounds/`) |

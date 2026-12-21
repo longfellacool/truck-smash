@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import 'game_screen.dart';
 import 'progress.dart';
+import 'puzzle_screen.dart';
 import 'scenery.dart';
 import 'sfx.dart';
 import 'trucks.dart';
@@ -675,13 +676,16 @@ class _SmashScreenState extends State<SmashScreen>
   void _next() {
     if (_leaving) return;
     _leaving = true;
+    final nextTruck = widget.levelIndex + 1;
     Navigator.of(context).pushReplacement(MaterialPageRoute(
-      builder: (_) => GameScreen(levelIndex: widget.levelIndex + 1),
+      builder: (_) => nextTruck < truckLevels.length
+          ? GameScreen(levelIndex: nextTruck)
+          : const PuzzleScreen(puzzleIndex: 0),
     ));
   }
 
   Widget _endOverlay(Size size) {
-    final hasNext = widget.levelIndex + 1 < truckLevels.length;
+    const hasNext = true;
     final big = math.min(52.0, size.height * 0.12);
     return Positioned.fill(
       child: Container(

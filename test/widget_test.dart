@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:truck_smash/puzzle_screen.dart';
 import 'package:truck_smash/trucks.dart';
 
 void main() {
@@ -24,6 +25,12 @@ void main() {
     for (final level in truckLevels) {
       final ids = level.parts.map((p) => p.id).toSet();
       expect(ids.length, level.parts.length);
+    }
+  });
+
+  test('puzzles get more pieces each time', () {
+    for (var i = 1; i < puzzleLevels.length; i++) {
+      expect(puzzleLevels[i].pieces, greaterThan(puzzleLevels[i - 1].pieces));
     }
   });
 }
