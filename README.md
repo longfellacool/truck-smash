@@ -7,7 +7,9 @@ Each truck goes through four steps:
 1. **Build** – drag the parts (tyres, body, cab, roll bar, flames…) onto the truck shape. They snap into place.
 2. **Bolt** – tap or twist the glowing bolts with a finger until they click tight. Then the engine revs.
 3. **Paint** – pick a colour blob and tap (or rub) the body, cab, rims and more.
-4. **Smash** – hold the green **GO** pedal, tap the orange arrow to jump, fly off ramps and crush junk cars. Reach the checkered flag to win a star.
+4. **Smash** – hold the green **GO** pedal, tap the orange arrow to jump, fly off ramps and crush junk cars. Reach the checkered flag and the truck blows apart in a big cartoon BOOM, then cheers "Great job, Isaiah! Smash on!" and wins a star.
+
+Finishing a build gets a spoken cheer too (it uses the phone's own text-to-speech voice). To change the name, edit `kPlayerName` in `lib/voice.dart`.
 
 There are 6 trucks, each one with a few more parts than the last. No ads, no internet, no in-app purchases, no tracking.
 

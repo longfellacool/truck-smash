@@ -10,6 +10,7 @@ import 'scenery.dart';
 import 'sfx.dart';
 import 'trucks.dart';
 import 'ui.dart';
+import 'voice.dart';
 
 // Everything here is measured in "design units": the screen is always 360
 // units tall, so the game looks the same on every phone.
@@ -38,6 +39,16 @@ class _Ramp {
   final double x;
   double get w => 160;
   double get h => 56;
+}
+
+class _Flying {
+  _Flying(this.spec, this.pos, this.vel, this.spin);
+
+  final PartSpec spec;
+  Offset pos;
+  Offset vel;
+  final double spin;
+  double rot = 0;
 }
 
 class _PopText {
@@ -84,6 +95,9 @@ class _SmashScreenState extends State<SmashScreen>
   int _smashed = 0;
   double _smashPulse = 0;
   bool _leaving = false;
+  bool _exploded = false;
+  double _flash = 0;
+  final List<_Flying> _flying = [];
 
   final List<_Ramp> _ramps = const [
     _Ramp(1200),
@@ -112,13 +126,13 @@ class _SmashScreenState extends State<SmashScreen>
     super.initState();
     _reset();
     _ticker = createTicker(_tick)..start();
-    Sfx.engineStart();
   }
 
   @override
   void dispose() {
     _ticker.dispose();
     Sfx.engineStop();
+    Voice.stop();
     super.dispose();
   }
 
@@ -148,7 +162,11 @@ class _SmashScreenState extends State<SmashScreen>
     _smashed = 0;
     _particles.clear();
     _pops.clear();
+    _exploded = false;
+    _flash = 0;
+    _flying.clear();
     _t = 0;
+    Sfx.engineStart();
   }
 
   _Ramp? _rampAt(double x) {
@@ -179,7 +197,8 @@ class _SmashScreenState extends State<SmashScreen>
     } else {
       _v = math.max(0.0, _v - 300 * dt);
       _finishT += dt;
-      if (_finishT > 1.4 && !_showEnd) _showEnd = true;
+      if (_finishT > 0.7 && !_exploded) _explode();
+      if (_finishT > 3.6 && !_showEnd) _showEnd = true;
     }
 
     final prevX = _x;
@@ -245,7 +264,19 @@ class _SmashScreenState extends State<SmashScreen>
       }
     }
 
-    if (!_airborne && _v > 120 && _rnd.nextDouble() < _v / _vMax * 0.8) {
+    for (final f in _flying) {
+      f.vel = Offset(f.vel.dx * (1 - dt * 0.6), f.vel.dy + 900 * dt);
+      f.pos += f.vel * dt;
+      f.rot += f.spin * dt;
+      if (f.pos.dy > _groundY - 12 && f.vel.dy > 0) {
+        f.pos = Offset(f.pos.dx, _groundY - 12);
+        f.vel = Offset(f.vel.dx * 0.6, -f.vel.dy * 0.35);
+      }
+    }
+    _flash = math.max(0.0, _flash - dt * 2.5);
+
+    if (!_exploded && !_airborne && _v > 120 &&
+        _rnd.nextDouble() < _v / _vMax * 0.8) {
       _dust(1, 1);
     }
 
@@ -308,6 +339,54 @@ class _SmashScreenState extends State<SmashScreen>
     _pops.add(_PopText(_words[_rnd.nextInt(_words.length)], at.dx, _groundY - 110));
   }
 
+  void _explode() {
+    _exploded = true;
+    _flash = 1;
+    _v = 0;
+    Sfx.engineStop();
+    Sfx.play('boom');
+    HapticFeedback.heavyImpact();
+    final base = Offset(_x, _groundY - _hgt);
+    const middle = Offset(210, 160);
+    for (final spec in level.parts) {
+      final rel = (spec.center - kTruckGroundPoint) * _ts;
+      final out = spec.center - middle;
+      final dir = out.distance < 1 ? const Offset(0, -1) : out / out.distance;
+      final speed = 220 + _rnd.nextDouble() * 220;
+      _flying.add(_Flying(
+        spec,
+        base + rel,
+        Offset(dir.dx * speed, dir.dy * speed * 0.6 - 380 - _rnd.nextDouble() * 200),
+        (_rnd.nextDouble() - 0.5) * 14,
+      ));
+    }
+    final center = base + const Offset(0, -55);
+    const fire = [
+      Color(0xFFFFEB3B),
+      Color(0xFFFF9800),
+      Color(0xFFFF5722),
+      Color(0xFF757575),
+    ];
+    for (var i = 0; i < 60; i++) {
+      final a = _rnd.nextDouble() * math.pi * 2;
+      final sp = 80 + _rnd.nextDouble() * 380;
+      _particles.add(Particle(
+        p: center,
+        v: Offset(math.cos(a), math.sin(a)) * sp,
+        color: fire[_rnd.nextInt(fire.length)],
+        life: 0.6 + _rnd.nextDouble() * 0.8,
+        size: 6 + _rnd.nextDouble() * 10,
+        star: i % 5 == 0,
+        gravity: i.isEven ? -60 : 300,
+        grow: 1.2,
+      ));
+    }
+    _pops.add(_PopText('BOOM!', center.dx, center.dy - 60));
+    Future.delayed(const Duration(milliseconds: 900), () {
+      if (mounted) Voice.say('Great job, $kPlayerName! Smash on!');
+    });
+  }
+
   void _dust(int n, double power) {
     for (var i = 0; i < n; i++) {
       _particles.add(Particle(
@@ -363,6 +442,7 @@ class _SmashScreenState extends State<SmashScreen>
       _paintCar(c, l, car);
     }
 
+    if (!_exploded) {
     final shadowW = 170 / (1 + _hgt / 200);
     c.drawOval(
       Rect.fromCenter(
@@ -382,6 +462,18 @@ class _SmashScreenState extends State<SmashScreen>
     paintTruck(c, level, widget.colors,
         wheelAngle: _wheelAngle, bounce: (_bOff + shake) / _ts);
     c.restore();
+    }
+
+    for (final f in _flying) {
+      final color = widget.colors[f.spec.id] ?? defaultPartColor(level, f.spec);
+      c.save();
+      c.translate(f.pos.dx - cam, f.pos.dy);
+      c.rotate(f.rot);
+      c.scale(_ts);
+      c.translate(-f.spec.center.dx, -f.spec.center.dy);
+      paintPart(c, f.spec, color, wheelAngle: f.rot);
+      c.restore();
+    }
 
     for (final p in _particles) {
       p.paint(c, shift: Offset(cam, 0));
@@ -389,7 +481,19 @@ class _SmashScreenState extends State<SmashScreen>
     for (final p in _pops) {
       _paintPop(c, p, cam);
     }
+    if (_flash > 0) {
+      final k = 1 - _flash;
+      c.drawCircle(
+        Offset(_truckX, _groundY - 60),
+        40 + k * 260,
+        Paint()..color = const Color(0xFFFFF59D).withOpacity(_flash * 0.85),
+      );
+    }
     c.restore();
+    if (_flash > 0.6) {
+      c.drawRect(Offset.zero & size,
+          Paint()..color = Colors.white.withOpacity((_flash - 0.6) * 1.5));
+    }
   }
 
   void _paintRamp(Canvas c, double l, _Ramp r) {
@@ -578,7 +682,7 @@ class _SmashScreenState extends State<SmashScreen>
 
   Widget _endOverlay(Size size) {
     final hasNext = widget.levelIndex + 1 < truckLevels.length;
-    final big = math.min(60.0, size.height * 0.14);
+    final big = math.min(52.0, size.height * 0.12);
     return Positioned.fill(
       child: Container(
         color: Colors.black.withOpacity(0.35),
@@ -586,7 +690,9 @@ class _SmashScreenState extends State<SmashScreen>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              OutlinedText('YOU DID IT!', size: big),
+              OutlinedText('GREAT JOB, ${kPlayerName.toUpperCase()}!', size: big),
+              OutlinedText('SMASH ON!',
+                  size: big * 0.7, fill: const Color(0xFFFFD54F)),
               const SizedBox(height: 6),
               Row(
                 mainAxisSize: MainAxisSize.min,

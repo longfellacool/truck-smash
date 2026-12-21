@@ -10,6 +10,7 @@ import 'sfx.dart';
 import 'smash_screen.dart';
 import 'trucks.dart';
 import 'ui.dart';
+import 'voice.dart';
 
 enum Stage { build, bolt, paint }
 
@@ -455,7 +456,10 @@ class _GameScreenState extends State<GameScreen>
         Future.delayed(const Duration(milliseconds: 250), () {
           if (mounted) Sfx.play('yay');
         });
-        Future.delayed(const Duration(milliseconds: 900), () {
+        Future.delayed(const Duration(milliseconds: 1100), () {
+          if (mounted) Voice.cheerBuild();
+        });
+        Future.delayed(const Duration(milliseconds: 2600), () {
           if (mounted) _enterBolt();
         });
       }
