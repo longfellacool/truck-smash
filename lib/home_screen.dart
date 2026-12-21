@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'game_screen.dart';
 import 'progress.dart';
@@ -8,6 +9,7 @@ import 'scenery.dart';
 import 'sfx.dart';
 import 'trucks.dart';
 import 'ui.dart';
+import 'updater.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -22,6 +24,24 @@ class _HomeScreenState extends State<HomeScreen>
     vsync: this,
     duration: const Duration(seconds: 4),
   )..repeat();
+
+  String? _updateUrl;
+
+  @override
+  void initState() {
+    super.initState();
+    Updater.checkForUpdate().then((url) {
+      if (mounted && url != null) setState(() => _updateUrl = url);
+    });
+  }
+
+  Future<void> _installUpdate() async {
+    final url = _updateUrl;
+    if (url == null) return;
+    try {
+      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    } catch (_) {}
+  }
 
   @override
   void dispose() {
@@ -78,9 +98,58 @@ class _HomeScreenState extends State<HomeScreen>
                   );
                 }),
               ),
+              if (_updateUrl != null)
+                Positioned(
+                  right: 14,
+                  top: 12,
+                  child: SafeArea(
+                    child: _UpdatePill(onHold: _installUpdate),
+                  ),
+                ),
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// Grown-ups hold this for a second to download the newest build.
+class _UpdatePill extends StatelessWidget {
+  const _UpdatePill({required this.onHold});
+
+  final VoidCallback onHold;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onLongPress: onHold,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: const Color(0xFF43A047),
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(color: Colors.white, width: 3),
+          boxShadow: const [
+            BoxShadow(color: Colors.black26, blurRadius: 6, offset: Offset(0, 3)),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.system_update_rounded, color: Colors.white, size: 26),
+            const SizedBox(width: 8),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('New update!', style: fredoka(18)),
+                Text('Grown-ups: press and hold',
+                    style: fredoka(12, weight: 500)),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -23,6 +23,12 @@ Every push to `main` builds a new APK automatically (GitHub Actions):
 
 The same APK is also attached to each run on the **Actions** tab.
 
+### Updates
+
+When a newer build is on GitHub, the home screen shows a green **New update!** button. A grown-up presses and holds it; the phone downloads the new APK, and opening it installs the update over the old one (stars and paint jobs are kept).
+
+Updates only install over the old app when every build is signed with the same key. That key is stored in the repo secret `DEBUG_KEYSTORE_B64` (Settings → Secrets and variables → Actions). Don't delete it. If it's ever lost, uninstall the app once and install the newest build fresh.
+
 ## Run it from Android Studio
 
 Needs Flutter 3.24 or newer.
