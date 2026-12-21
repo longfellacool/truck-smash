@@ -30,12 +30,14 @@ jobs:
       - name: App name, icon and permissions
         run: |
           sed -i 's/android:label="[^"]*"/android:label="Truck Smash"/' android/app/src/main/AndroidManifest.xml
-          for d in android_res/mipmap-*; do
-            cp "$d/ic_launcher.png" "android/app/src/main/res/$(basename "$d")/ic_launcher.png"
-          done
+          cp -r android_res/res/. android/app/src/main/res/
           # Internet is only used to check GitHub for a newer build.
           grep -q 'android.permission.INTERNET' android/app/src/main/AndroidManifest.xml || \
             sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' android/app/src/main/AndroidManifest.xml
+
+          # Lets the app install its own updates (Android asks once to allow it).
+          grep -q 'REQUEST_INSTALL_PACKAGES' android/app/src/main/AndroidManifest.xml || \
+            sed -i 's#<application#<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>\n    <application#' android/app/src/main/AndroidManifest.xml
 
           # Lets the app find the phone's text-to-speech voice (Android 11+).
           sed -i 's#</manifest>#    <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>\n</manifest>#' android/app/src/main/AndroidManifest.xml

@@ -2,7 +2,6 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'game_screen.dart';
 import 'progress.dart';
@@ -37,12 +36,27 @@ class _HomeScreenState extends State<HomeScreen>
     });
   }
 
+  /// null = not started, 0..1 = downloading.
+  double? _updateProgress;
+  bool _updateFailed = false;
+
   Future<void> _installUpdate() async {
     final url = _updateUrl;
-    if (url == null) return;
-    try {
-      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-    } catch (_) {}
+    if (url == null || _updateProgress != null) return;
+    setState(() {
+      _updateProgress = 0;
+      _updateFailed = false;
+    });
+    final path = await Updater.download(url, (p) {
+      if (mounted) setState(() => _updateProgress = p);
+    });
+    if (!mounted) return;
+    final ok = path != null && await Updater.install(path);
+    if (!mounted) return;
+    setState(() {
+      _updateProgress = null;
+      _updateFailed = !ok;
+    });
   }
 
   @override
@@ -118,7 +132,11 @@ class _HomeScreenState extends State<HomeScreen>
                   right: 14,
                   top: 12,
                   child: SafeArea(
-                    child: _UpdatePill(onHold: _installUpdate),
+                    child: _UpdatePill(
+                      onHold: _installUpdate,
+                      progress: _updateProgress,
+                      failed: _updateFailed,
+                    ),
                   ),
                 ),
             ],
@@ -129,40 +147,72 @@ class _HomeScreenState extends State<HomeScreen>
   }
 }
 
-/// Grown-ups hold this for a second to download the newest build.
+/// Grown-ups hold this for a second to download and install the newest build.
 class _UpdatePill extends StatelessWidget {
-  const _UpdatePill({required this.onHold});
+  const _UpdatePill({
+    required this.onHold,
+    required this.progress,
+    required this.failed,
+  });
 
   final VoidCallback onHold;
+  final double? progress;
+  final bool failed;
 
   @override
   Widget build(BuildContext context) {
+    final busy = progress != null;
+    final title = busy
+        ? 'Updating ${(progress! * 100).round()}%'
+        : (failed ? 'Update failed' : 'New update!');
+    final subtitle = busy
+        ? 'Please wait...'
+        : (failed ? 'Press and hold to try again' : 'Grown-ups: press and hold');
     return GestureDetector(
-      onLongPress: onHold,
+      onLongPress: busy ? null : onHold,
       child: Container(
+        width: 230,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: const Color(0xFF43A047),
-          borderRadius: BorderRadius.circular(30),
+          color: failed ? const Color(0xFFE53935) : const Color(0xFF43A047),
+          borderRadius: BorderRadius.circular(24),
           border: Border.all(color: Colors.white, width: 3),
           boxShadow: const [
             BoxShadow(color: Colors.black26, blurRadius: 6, offset: Offset(0, 3)),
           ],
         ),
-        child: Row(
+        child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.system_update_rounded, color: Colors.white, size: 26),
-            const SizedBox(width: 8),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
+            Row(
               children: [
-                Text('New update!', style: fredoka(18)),
-                Text('Grown-ups: press and hold',
-                    style: fredoka(12, weight: 500)),
+                const Icon(Icons.system_update_rounded, color: Colors.white, size: 26),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(title, style: fredoka(18)),
+                      Text(subtitle, style: fredoka(12, weight: 500)),
+                    ],
+                  ),
+                ),
               ],
             ),
+            if (busy) ...[
+              const SizedBox(height: 6),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: LinearProgressIndicator(
+                  value: progress! > 0 ? progress : null,
+                  minHeight: 8,
+                  color: Colors.white,
+                  backgroundColor: Colors.white24,
+                ),
+              ),
+            ],
           ],
         ),
       ),
