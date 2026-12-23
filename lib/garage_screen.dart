@@ -433,8 +433,10 @@ class _Zoomed extends StatelessWidget {
     return LayoutBuilder(builder: (context, cons) {
       final s = cons.biggest;
       final k = math.max(1.0, math.min(s.height / 400, s.width / 740));
-      return FittedBox(
-        child: SizedBox(width: s.width / k, height: s.height / k, child: child),
+      return SizedBox.expand(
+        child: FittedBox(
+          child: SizedBox(width: s.width / k, height: s.height / k, child: child),
+        ),
       );
     });
   }
