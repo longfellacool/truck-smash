@@ -4,10 +4,13 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import 'game_screen.dart';
+import 'garage_screen.dart';
+import 'my_truck.dart';
 import 'progress.dart';
 import 'puzzle_screen.dart';
 import 'scenery.dart';
 import 'sfx.dart';
+import 'stadium_screen.dart';
 import 'trucks.dart';
 import 'ui.dart';
 import 'updater.dart';
@@ -73,6 +76,13 @@ class _HomeScreenState extends State<HomeScreen>
     if (mounted) setState(() {});
   }
 
+  Future<void> _openFun(Widget screen) async {
+    Sfx.play('honk');
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => screen));
+    if (mounted) setState(() {});
+  }
+
   Future<void> _openPuzzle(int puzzle) async {
     Sfx.play('pop');
     await Navigator.of(context).push(
@@ -109,9 +119,35 @@ class _HomeScreenState extends State<HomeScreen>
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
                           padding: EdgeInsets.fromLTRB(24, 4, 24, h * 0.06),
-                          itemCount: truckLevels.length + puzzleLevels.length,
+                          itemCount: 2 + truckLevels.length + puzzleLevels.length,
                           separatorBuilder: (_, __) => const SizedBox(width: 20),
-                          itemBuilder: (context, i) => i < truckLevels.length
+                          itemBuilder: (context, k) {
+                            if (k == 0) {
+                              return _FunCard(
+                                key: const Key('garage-card'),
+                                title: 'Make a Truck',
+                                icon: Icons.build_circle_rounded,
+                                color: const Color(0xFFFF7043),
+                                time: t,
+                                truck: MyTruck.load(Progress.mySlot),
+                                onTap: () => _openFun(const GarageScreen()),
+                              );
+                            }
+                            if (k == 1) {
+                              return _FunCard(
+                                key: const Key('stadium-card'),
+                                title: 'Truck Show',
+                                icon: Icons.stadium_rounded,
+                                color: const Color(0xFF5E35B1),
+                                time: t,
+                                night: true,
+                                truck: MyTruck.load(Progress.mySlot),
+                                onTap: () => _openFun(StadiumScreen(
+                                    truck: MyTruck.load(Progress.mySlot))),
+                              );
+                            }
+                            final i = k - 2;
+                            return i < truckLevels.length
                               ? _LevelCard(
                                   index: i,
                                   time: t,
@@ -120,7 +156,8 @@ class _HomeScreenState extends State<HomeScreen>
                               : _PuzzleCard(
                                   index: i - truckLevels.length,
                                   onTap: () => _openPuzzle(i - truckLevels.length),
-                                ),
+                                );
+                          },
                         ),
                       ),
                     ],
@@ -466,4 +503,82 @@ class _PuzzleThumbPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _PuzzleThumbPainter old) => old.image != image;
+}
+
+/// Big card for the garage and the stadium.
+class _FunCard extends StatelessWidget {
+  const _FunCard({
+    super.key,
+    required this.title,
+    required this.icon,
+    required this.color,
+    required this.time,
+    required this.truck,
+    required this.onTap,
+    this.night = false,
+  });
+
+  final String title;
+  final IconData icon;
+  final Color color;
+  final double time;
+  final MyTruck truck;
+  final bool night;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, cons) {
+      final h = cons.maxHeight;
+      return GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: h * 1.25,
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: night
+                  ? const [Color(0xFF1A237E), Color(0xFF8E24AA)]
+                  : const [Color(0xFFFFF176), Color(0xFFFFB74D)],
+            ),
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: Colors.white, width: 6),
+            boxShadow: const [
+              BoxShadow(color: Colors.black38, blurRadius: 12, offset: Offset(0, 6)),
+            ],
+          ),
+          child: Column(
+            children: [
+              Expanded(
+                child: CustomPaint(
+                  size: Size.infinite,
+                  painter: MyTruckPainter(truck,
+                      time: time,
+                      hop: math.sin(time * math.pi * 2).abs() * (night ? 14 : 4)),
+                ),
+              ),
+              const SizedBox(height: 6),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                  decoration: BoxDecoration(
+                      color: color, borderRadius: BorderRadius.circular(22)),
+                  child: Row(
+                    children: [
+                      Icon(icon, color: Colors.white, size: 28),
+                      const SizedBox(width: 8),
+                      Text(title, style: fredoka(24)),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    });
+  }
 }

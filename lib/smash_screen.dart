@@ -12,6 +12,7 @@ import 'sfx.dart';
 import 'trucks.dart';
 import 'ui.dart';
 import 'voice.dart';
+import 'wash_screen.dart';
 
 // Everything here is measured in "design units": the screen is always 360
 // units tall, so the game looks the same on every phone.
@@ -32,6 +33,13 @@ class _Car {
   double squash = 1;
 
   double get top => _carH * squash;
+}
+
+class _Puddle {
+  const _Puddle(this.x, this.w);
+
+  final double x;
+  final double w;
 }
 
 class _Ramp {
@@ -106,6 +114,17 @@ class _SmashScreenState extends State<SmashScreen>
     _Ramp(3100),
     _Ramp(4300),
   ];
+  static const _puddles = [
+    _Puddle(400, 150),
+    _Puddle(1050, 130),
+    _Puddle(2060, 160),
+    _Puddle(2960, 120),
+    _Puddle(4100, 170),
+    _Puddle(5020, 110),
+    _Puddle(5360, 200),
+  ];
+  final List<MudSpot> _mud = [];
+  _Puddle? _inPuddle;
   final List<_Car> _cars = [];
   final double _finishX = 5700;
   final List<Particle> _particles = [];
@@ -166,6 +185,8 @@ class _SmashScreenState extends State<SmashScreen>
     _exploded = false;
     _flash = 0;
     _flying.clear();
+    _mud.clear();
+    _inPuddle = null;
     _t = 0;
     Sfx.engineStart();
   }
@@ -265,6 +286,8 @@ class _SmashScreenState extends State<SmashScreen>
       }
     }
 
+    _splashMud();
+
     for (final f in _flying) {
       f.vel = Offset(f.vel.dx * (1 - dt * 0.6), f.vel.dy + 900 * dt);
       f.pos += f.vel * dt;
@@ -338,6 +361,35 @@ class _SmashScreenState extends State<SmashScreen>
       ));
     }
     _pops.add(_PopText(_words[_rnd.nextInt(_words.length)], at.dx, _groundY - 110));
+  }
+
+  void _splashMud() {
+    _Puddle? now;
+    if (!_airborne && !_exploded) {
+      for (final p in _puddles) {
+        if (_x + 50 > p.x && _x - 50 < p.x + p.w) now = p;
+      }
+    }
+    if (now != null && _v > 40) {
+      if (!identical(now, _inPuddle)) {
+        Sfx.play('splat');
+        HapticFeedback.mediumImpact();
+        for (var i = 0; i < 4; i++) {
+          _mud.add(MudSpot.random(_rnd));
+        }
+      }
+      for (var i = 0; i < 2; i++) {
+        _particles.add(Particle(
+          p: Offset(_x - 50 + _rnd.nextDouble() * 100, _groundY - 6),
+          v: Offset(_rnd.nextDouble() * 240 - 140, -140 - _rnd.nextDouble() * 220),
+          color: i.isEven ? const Color(0xFF5D4037) : const Color(0xFF795548),
+          life: 0.7,
+          size: 5 + _rnd.nextDouble() * 6,
+          gravity: 900,
+        ));
+      }
+    }
+    _inPuddle = now;
   }
 
   void _explode() {
@@ -431,6 +483,14 @@ class _SmashScreenState extends State<SmashScreen>
     c.save();
     c.scale(unit);
 
+    for (final p in _puddles) {
+      final l = p.x - cam;
+      if (l > viewW + 50 || l + p.w < -50) continue;
+      c.drawOval(Rect.fromLTWH(l, _groundY - 6, p.w, 20),
+          Paint()..color = const Color(0xFF4E342E));
+      c.drawOval(Rect.fromLTWH(l + p.w * 0.12, _groundY - 3, p.w * 0.5, 7),
+          Paint()..color = const Color(0xFF795548));
+    }
     for (final r in _ramps) {
       final l = r.x - cam;
       if (l > viewW + 50 || l + r.w < -50) continue;
@@ -460,8 +520,11 @@ class _SmashScreenState extends State<SmashScreen>
     c.rotate(_tilt);
     c.scale(_ts);
     c.translate(-kTruckGroundPoint.dx, -kTruckGroundPoint.dy);
-    paintTruck(c, level, widget.colors,
-        wheelAngle: _wheelAngle, bounce: (_bOff + shake) / _ts);
+    paintMuddyTruck(
+        c,
+        _mud,
+        (c) => paintTruck(c, level, widget.colors,
+            wheelAngle: _wheelAngle, bounce: (_bOff + shake) / _ts));
     c.restore();
     }
 
@@ -677,10 +740,18 @@ class _SmashScreenState extends State<SmashScreen>
     if (_leaving) return;
     _leaving = true;
     final nextTruck = widget.levelIndex + 1;
+    final level = this.level;
+    final colors = widget.colors;
+    // All that mud has to come off before the next truck.
     Navigator.of(context).pushReplacement(MaterialPageRoute(
-      builder: (_) => nextTruck < truckLevels.length
-          ? GameScreen(levelIndex: nextTruck)
-          : const PuzzleScreen(puzzleIndex: 0),
+      builder: (_) => WashScreen(
+        truck: (c, {wheelAngle = 0, bounce = 0, time = 0}) => paintTruck(
+            c, level, colors,
+            wheelAngle: wheelAngle, bounce: bounce),
+        next: (_) => nextTruck < truckLevels.length
+            ? GameScreen(levelIndex: nextTruck)
+            : const PuzzleScreen(puzzleIndex: 0),
+      ),
     ));
   }
 
@@ -736,8 +807,9 @@ class _SmashScreenState extends State<SmashScreen>
                     const SizedBox(width: 22),
                     BigButton(
                       size: 88,
-                      color: const Color(0xFF43A047),
-                      icon: Icons.arrow_forward_rounded,
+                      key: const Key('to-wash'),
+                      color: const Color(0xFF29B6F6),
+                      icon: Icons.local_car_wash_rounded,
                       onTap: _next,
                     ),
                   ],

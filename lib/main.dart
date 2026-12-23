@@ -6,6 +6,10 @@ import 'progress.dart';
 import 'sfx.dart';
 import 'voice.dart';
 
+// Kept so it stays alive for the whole app.
+// ignore: unused_element
+late final AppLifecycleListener _lifecycle;
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([
@@ -16,6 +20,13 @@ Future<void> main() async {
   await Progress.init();
   await Sfx.init();
   await Voice.init();
+  _lifecycle = AppLifecycleListener(
+    onHide: () {
+      Sfx.appHidden();
+      Voice.stop();
+    },
+    onShow: Sfx.appShown,
+  );
   runApp(const TruckSmashApp());
 }
 

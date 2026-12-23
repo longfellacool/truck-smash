@@ -88,21 +88,21 @@ void paintPuzzleScene(Canvas c, Size size, PuzzleLevel p) {
   switch (p.scene) {
     case PuzzleScene.jump:
       _ramp(c, w * 0.02, gy, w * 0.2, h * 0.12);
-      _car(c, w * 0.36, gy, w * 0.15, h * 0.1, const Color(0xFF7986CB));
-      _car(c, w * 0.53, gy, w * 0.15, h * 0.1, const Color(0xFF8D6E63));
+      paintJunkCar(c, w * 0.36, gy, w * 0.15, h * 0.1, const Color(0xFF7986CB));
+      paintJunkCar(c, w * 0.53, gy, w * 0.15, h * 0.1, const Color(0xFF8D6E63));
       shadow(w * 0.52, w * 0.3);
       drawTruck(w * 0.52, h * 0.3, -0.18, wheel: 0.5);
       _speedLines(c, Offset(w * 0.2, gy - h * 0.5), h);
     case PuzzleScene.crush:
-      _car(c, w * 0.29, gy, w * 0.22, h * 0.12, const Color(0xFF90A4AE),
+      paintJunkCar(c, w * 0.29, gy, w * 0.22, h * 0.12, const Color(0xFF90A4AE),
           squash: 0.35);
-      _car(c, w * 0.74, gy, w * 0.18, h * 0.11, const Color(0xFFE57373));
+      paintJunkCar(c, w * 0.74, gy, w * 0.18, h * 0.11, const Color(0xFFE57373));
       shadow(w * 0.4, w * 0.4);
       drawTruck(w * 0.4, h * 0.045, 0);
       _stars(c, Offset(w * 0.4, gy - h * 0.06), w * 0.25, h);
     case PuzzleScene.ramp:
       _ramp(c, w * 0.24, gy, w * 0.42, h * 0.2);
-      _car(c, w * 0.78, gy, w * 0.16, h * 0.1, const Color(0xFF4DB6AC));
+      paintJunkCar(c, w * 0.78, gy, w * 0.16, h * 0.1, const Color(0xFF4DB6AC));
       drawTruck(w * 0.47, h * 0.2 * (0.23 / 0.42), -math.atan2(h * 0.2, w * 0.42),
           wheel: 1.0);
     case PuzzleScene.flag:
@@ -148,7 +148,7 @@ void _ramp(Canvas c, double left, double gy, double w, double h) {
   );
 }
 
-void _car(Canvas c, double l, double gy, double w, double h, Color color,
+void paintJunkCar(Canvas c, double l, double gy, double w, double h, Color color,
     {double squash = 1}) {
   final cx = l + w / 2;
   c.save();

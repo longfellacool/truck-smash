@@ -280,3 +280,39 @@ const confettiColors = [
   Color(0xFFE040FB),
   Color(0xFFFF6E40),
 ];
+
+/// A painter that just calls a function every frame.
+class PaintWith extends CustomPainter {
+  PaintWith(this.draw);
+
+  final void Function(Canvas c, Size size) draw;
+
+  @override
+  void paint(Canvas canvas, Size size) => draw(canvas, size);
+
+  @override
+  bool shouldRepaint(covariant PaintWith old) => true;
+}
+
+/// The helping hand that points at what to touch next.
+class HintHand extends StatelessWidget {
+  const HintHand(this.at, {super.key});
+
+  final Offset at;
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      left: at.dx - 26,
+      top: at.dy - 4,
+      child: const IgnorePointer(
+        child: Icon(
+          Icons.touch_app_rounded,
+          size: 64,
+          color: Colors.white,
+          shadows: [Shadow(color: Colors.black54, blurRadius: 6)],
+        ),
+      ),
+    );
+  }
+}

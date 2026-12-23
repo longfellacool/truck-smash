@@ -17,6 +17,18 @@ class Progress {
     }
   }
 
+  static String? myTruckData(int slot) => _prefs?.getString('mytruck_$slot');
+
+  static Future<void> saveMyTruck(int slot, String data) async {
+    await _prefs?.setString('mytruck_$slot', data);
+  }
+
+  static int get mySlot => _prefs?.getInt('mytruck_slot') ?? 0;
+
+  static Future<void> saveMySlot(int slot) async {
+    await _prefs?.setInt('mytruck_slot', slot);
+  }
+
   static bool isDone(int level) => _prefs?.getBool('done_$level') ?? false;
 
   static Future<void> markDone(int level) async {

@@ -8,11 +8,16 @@ class Sfx {
   static final List<AudioPlayer> _pool =
       List.generate(6, (_) => AudioPlayer());
   static int _next = 0;
+
+  /// Turned on by tests, which have no sound.
+  static bool muted = false;
+
   static final AudioPlayer _engine = AudioPlayer();
   static bool _engineOn = false;
   static double _lastRate = -1;
 
   static Future<void> init() async {
+    if (muted) return;
     for (final p in _pool) {
       try {
         await p.setReleaseMode(ReleaseMode.stop);
@@ -21,6 +26,7 @@ class Sfx {
   }
 
   static void play(String name, {double volume = 1.0}) {
+    if (muted) return;
     final p = _pool[_next];
     _next = (_next + 1) % _pool.length;
     () async {
@@ -31,7 +37,17 @@ class Sfx {
     }();
   }
 
+  /// Quiet the engine while the app is in the background.
+  static void appHidden() {
+    if (!muted && _engineOn) _engine.pause().ignore();
+  }
+
+  static void appShown() {
+    if (!muted && _engineOn) _engine.resume().ignore();
+  }
+
   static void engineStart() {
+    if (muted) return;
     () async {
       try {
         await _engine.setReleaseMode(ReleaseMode.loop);
@@ -53,6 +69,7 @@ class Sfx {
   }
 
   static void engineStop() {
+    if (muted) return;
     _engineOn = false;
     _engine.stop().ignore();
   }

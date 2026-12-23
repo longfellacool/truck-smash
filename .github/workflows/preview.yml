@@ -1,0 +1,36 @@
+name: Preview pictures
+
+# Plays the game on work branches and saves pictures of every screen to the
+# "preview" branch. Makes no release, so phones never see it.
+on:
+  push:
+    branches: ["work/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter create --platforms=android --org com.chrisesquivel --project-name truck_smash .
+      - run: flutter pub get
+      - name: Check and play
+        run: |
+          mkdir -p /tmp/shots
+          flutter analyze --no-fatal-infos --no-fatal-warnings > /tmp/shots/analyze.txt 2>&1 || true
+          SHOTS=/tmp/shots flutter test --reporter expanded > /tmp/shots/test.txt 2>&1 || true
+          tail -5 /tmp/shots/test.txt
+      - name: Save pictures
+        run: |
+          cd /tmp/shots
+          echo "${{ github.sha }}" > commit.txt
+          git init -q -b preview
+          git add -A
+          git -c user.name=preview -c user.email=preview@users.noreply.github.com commit -qm "Preview of ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" preview

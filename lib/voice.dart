@@ -12,7 +12,11 @@ class Voice {
   static final FlutterTts _tts = FlutterTts();
   static final math.Random _rnd = math.Random();
 
+  /// Turned on by tests, which have no voice.
+  static bool muted = false;
+
   static Future<void> init() async {
+    if (muted) return;
     try {
       await _tts.setLanguage('en-US');
       await _tts.setSpeechRate(0.45);
@@ -22,6 +26,7 @@ class Voice {
   }
 
   static void say(String text) {
+    if (muted) return;
     () async {
       try {
         await _tts.stop();
@@ -31,6 +36,7 @@ class Voice {
   }
 
   static void stop() {
+    if (muted) return;
     () async {
       try {
         await _tts.stop();

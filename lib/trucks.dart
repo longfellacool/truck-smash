@@ -357,6 +357,25 @@ Path _bodyPath() {
     ..close();
 }
 
+/// Everything a pattern may cover: body and cab, but not the window.
+Path truckPaintArea() {
+  final window = Path()
+    ..moveTo(210, 48)
+    ..lineTo(263, 48)
+    ..lineTo(281, 90)
+    ..lineTo(210, 90)
+    ..close();
+  final cab = Path.combine(PathOperation.difference, _cabPath(), window);
+  return Path.combine(PathOperation.union, _bodyPath(), cab);
+}
+
+/// Redraws lights, bumpers and outlines on top of a pattern.
+void paintTruckTrim(Canvas c, Color color) {
+  final dark = _outline(color);
+  c.drawPath(_cabPath(), _stroke(dark, 3));
+  _bodyTrim(c, dark);
+}
+
 void _body(Canvas c, Color color) {
   final path = _bodyPath();
   final dark = _outline(color);
@@ -368,6 +387,10 @@ void _body(Canvas c, Color color) {
   c.drawRect(const Rect.fromLTRB(0, 98, 420, 104),
       _fill(Colors.white.withOpacity(0.22)));
   c.restore();
+  _bodyTrim(c, dark);
+}
+
+void _bodyTrim(Canvas c, Color dark) {
   c.drawLine(const Offset(36, 107), const Offset(186, 107), _stroke(dark, 2.5));
   c.drawLine(const Offset(206, 104), const Offset(206, 150),
       _stroke(dark.withOpacity(0.7), 2));
@@ -382,7 +405,7 @@ void _body(Canvas c, Color color) {
       RRect.fromLTRBR(372, 150, 404, 163, const Radius.circular(5)), chrome);
   c.drawRRect(
       RRect.fromLTRBR(16, 150, 44, 163, const Radius.circular(5)), chrome);
-  c.drawPath(path, _stroke(dark, 3));
+  c.drawPath(_bodyPath(), _stroke(dark, 3));
 }
 
 Path _cabPath() => Path()
