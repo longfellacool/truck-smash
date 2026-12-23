@@ -188,7 +188,14 @@ class _GarageScreenState extends State<GarageScreen>
                 : null)
             : CustomPaint(
                 size: Size.infinite,
-                painter: MyTruckPainter(sample, shadow: false),
+                painter: MyTruckPainter(sample,
+                    shadow: false,
+                    focus: switch (_tab) {
+                      1 => const Rect.fromLTRB(14, 30, 408, 170),
+                      2 => const Rect.fromLTRB(276, 66, 410, 164),
+                      3 => const Rect.fromLTRB(0, -18, 320, 112),
+                      _ => const Rect.fromLTRB(38, 138, 172, 272),
+                    }),
               ),
       ),
     );
@@ -219,7 +226,7 @@ class _GarageScreenState extends State<GarageScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      body: LayoutBuilder(builder: (context, cons) {
+      body: _Zoomed(child: LayoutBuilder(builder: (context, cons) {
         final size = cons.biggest;
         final panelW = math.max(300.0, size.width * 0.42);
         final gridW = panelW - 74;
@@ -410,7 +417,25 @@ class _GarageScreenState extends State<GarageScreen>
             ),
           ],
         );
-      }),
+      })),
     );
+  }
+}
+
+/// Makes everything bigger on tablets, so buttons stay easy to hit.
+class _Zoomed extends StatelessWidget {
+  const _Zoomed({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, cons) {
+      final s = cons.biggest;
+      final k = math.max(1.0, math.min(s.height / 400, s.width / 740));
+      return FittedBox(
+        child: SizedBox(width: s.width / k, height: s.height / k, child: child),
+      );
+    });
   }
 }

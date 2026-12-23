@@ -87,7 +87,8 @@ class _BigButtonState extends State<BigButton> {
   bool _down = false;
 
   void _set(bool down) {
-    if (_down != down) setState(() => _down = down);
+    // The button can vanish while a finger is still holding it.
+    if (mounted && _down != down) setState(() => _down = down);
   }
 
   @override

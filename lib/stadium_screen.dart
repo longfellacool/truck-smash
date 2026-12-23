@@ -208,7 +208,8 @@ class _StadiumScreenState extends State<StadiumScreen>
       Toy.present => 'SURPRISE!',
       _ => cheers[_rnd.nextInt(cheers.length)],
     };
-    _words.add(_Word(word, it.x, _groundY - 90));
+    _words.removeWhere((w) => (w.x - it.x).abs() < 190);
+    _words.add(_Word(word, it.x, _groundY - 110));
     if (_mega <= 0) {
       _stars++;
       if (_stars >= _starsForMega) {
@@ -317,8 +318,8 @@ class _StadiumScreenState extends State<StadiumScreen>
 
     final want = ((_target - _x) * 4.5).clamp(-460.0, 460.0);
     _vx += (want - _vx) * ease(6);
-    _x = (_x + _vx * dt).clamp(50.0, _viewW - 50);
-    if (_vx.abs() > 25) _facing = _vx > 0 ? 1 : -1;
+    _x = (_x + _vx * dt).clamp(_truckHalf * 0.9, _viewW - _truckHalf * 0.9);
+    if (!_air && _vx.abs() > 40 && (_target - _x).abs() > 24) _facing = _vx > 0 ? 1 : -1;
     _turn += (_facing - _turn) * ease(14);
     _wheel += _vx.abs() * dt / (64 * _ts);
     if (_vx.abs() > 200 && !_air && _rnd.nextDouble() < 0.5) _dust(1);
@@ -383,7 +384,7 @@ class _StadiumScreenState extends State<StadiumScreen>
 
     for (var i = 0; i < _dinos.length; i++) {
       final d = _dinos[i];
-      final goal = _x - _facing * (_truckHalf + 34 + i * 38);
+      final goal = _x - _facing * (_truckHalf + 30 + i * 54);
       final dx = goal.clamp(24.0, _viewW - 24) - d.x;
       d.x += dx.clamp(-150.0, 150.0) * ease(3);
       if (dx.abs() > 8) {
@@ -534,6 +535,10 @@ class _StadiumScreenState extends State<StadiumScreen>
         c.drawCircle(o, 7.5, Paint()..color = heads[k % heads.length]);
       }
     }
+
+    // Dim the stands so the truck and toys stand out.
+    c.drawRect(Rect.fromLTRB(0, 120, _viewW, 240),
+        Paint()..color = const Color(0xFF12005E).withOpacity(0.48));
 
     // Spotlights.
     for (var i = 0; i < 3; i++) {

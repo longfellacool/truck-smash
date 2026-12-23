@@ -11,6 +11,12 @@ Each truck goes through four steps:
 
 Finishing a build gets a spoken cheer too (it uses the phone's own text-to-speech voice). To change the name, edit `kPlayerName` in `lib/voice.dart`.
 
+### Make a Truck and the Truck Show
+
+- **Make a Truck** – pick a colour, pattern, face, topper and silly wheels, or roll the dice. Tap the two name words to mix a silly name (the phone says it out loud). Grown-ups can press and hold the name to type one. Three trucks are saved.
+- **Truck Show** – free play in a stadium with no timer and no losing. Drop cars, melons, donuts, ducks, presents and eggs from the sky and drive over them. Tap the truck for a backflip, tap the sky for fireworks. The voice counts smashes, and at eight the truck goes MEGA. Eggs hatch baby dinos that follow the truck.
+- **Truck wash** – the smash track has mud puddles now. Afterwards he scrubs the truck with a sponge and hoses it off.
+
 There are 6 trucks, each one with a few more parts than the last. After truck 6 come 4 monster truck jigsaw puzzles with 4, 6, 9 and 12 pieces. No ads, no internet, no in-app purchases, no tracking.
 
 Coded by Chris Esquivel.
@@ -50,6 +56,11 @@ The first command only adds the `android/` folder; it does not touch the game co
 | `lib/trucks.dart` | The 6 trucks, their parts and all the truck drawing |
 | `lib/game_screen.dart` | Build, bolt and paint steps |
 | `lib/smash_screen.dart` | The driving and smashing game |
+| `lib/my_truck.dart` | Home-made trucks: colours, faces, toppers, names |
+| `lib/garage_screen.dart` | Make a Truck |
+| `lib/stadium_screen.dart` | The Truck Show |
+| `lib/wash_screen.dart` | Mud and the truck wash |
+| `test/play_test.dart` | Plays the game automatically before every release |
 | `lib/puzzle_screen.dart` | The 4 jigsaw puzzles and their pictures |
 | `lib/home_screen.dart` | Truck picker with stars |
 | `lib/scenery.dart` | Sky, hills and dirt track |

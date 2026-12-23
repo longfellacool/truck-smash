@@ -138,7 +138,7 @@ class _HomeScreenState extends State<HomeScreen>
                                 key: const Key('stadium-card'),
                                 title: 'Truck Show',
                                 icon: Icons.stadium_rounded,
-                                color: const Color(0xFF5E35B1),
+                                color: const Color(0xFFEC407A),
                                 time: t,
                                 night: true,
                                 truck: MyTruck.load(Progress.mySlot),

@@ -435,15 +435,30 @@ void paintDonut(Canvas c, Offset o, double r) {
 
 /// Fits a whole truck (with room for toppers) into [size].
 class MyTruckPainter extends CustomPainter {
-  MyTruckPainter(this.truck, {this.hop = 0, this.time = 0, this.shadow = true});
+  MyTruckPainter(this.truck,
+      {this.hop = 0, this.time = 0, this.shadow = true, this.focus});
 
   final MyTruck truck;
   final double hop;
   final double time;
   final bool shadow;
 
+  /// Zooms in on one part of the truck.
+  final Rect? focus;
+
   @override
   void paint(Canvas canvas, Size size) {
+    final z = focus;
+    if (z != null) {
+      final k = math.min(size.width / z.width, size.height / z.height);
+      canvas.clipRRect(RRect.fromRectAndRadius(
+          Offset.zero & size, const Radius.circular(10)));
+      canvas.translate(size.width / 2, size.height / 2);
+      canvas.scale(k);
+      canvas.translate(-z.center.dx, -z.center.dy);
+      truck.paint(canvas, time: time);
+      return;
+    }
     final s = math.min(size.width / kTruckW, size.height / 296);
     canvas.translate((size.width - kTruckW * s) / 2, (size.height - 296 * s) / 2);
     canvas.scale(s);
