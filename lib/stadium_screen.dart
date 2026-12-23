@@ -612,7 +612,9 @@ class _StadiumScreenState extends State<StadiumScreen>
           textDirection: TextDirection.ltr,
         )..layout();
     final fill = tp(null);
-    final x = (w.x - fill.width / 2).clamp(6.0, math.max(6.0, _viewW - fill.width - 6));
+    final x = (w.x - fill.width / 2)
+        .clamp(6.0, math.max(6.0, _viewW - fill.width - 6))
+        .toDouble();
     final at = Offset(x, w.y - w.t * 40 - fill.height / 2);
     tp(Paint()
           ..style = PaintingStyle.stroke
