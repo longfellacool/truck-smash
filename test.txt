@@ -1,0 +1,19 @@
+00:00 +0: loading /home/runner/work/truck-smash/truck-smash/test/play_test.dart
+00:00 +0: /home/runner/work/truck-smash/truck-smash/test/play_test.dart: (setUpAll)
+00:00 +1: /home/runner/work/truck-smash/truck-smash/test/play_test.dart: (setUpAll)
+00:00 +2: /home/runner/work/truck-smash/truck-smash/test/play_test.dart: (setUpAll)
+00:00 +3: /home/runner/work/truck-smash/truck-smash/test/play_test.dart: (setUpAll)
+00:00 +4: /home/runner/work/truck-smash/truck-smash/test/play_test.dart: (setUpAll)
+00:00 +4: /home/runner/work/truck-smash/truck-smash/test/play_test.dart: screens fit on phone
+00:02 +5: /home/runner/work/truck-smash/truck-smash/test/play_test.dart: screens fit on big
+00:03 +6: /home/runner/work/truck-smash/truck-smash/test/play_test.dart: screens fit on tablet
+00:05 +7: /home/runner/work/truck-smash/truck-smash/test/play_test.dart: screens fit on small
+00:06 +8: /home/runner/work/truck-smash/truck-smash/test/play_test.dart: the three starter trucks and toppers
+00:06 +9: /home/runner/work/truck-smash/truck-smash/test/play_test.dart: design a truck and take it to the show
+00:06 +10: /home/runner/work/truck-smash/truck-smash/test/play_test.dart: smash toys until the truck goes mega
+00:09 +11: /home/runner/work/truck-smash/truck-smash/test/play_test.dart: wash the truck until it is shiny
+00:10 +12: /home/runner/work/truck-smash/truck-smash/test/play_test.dart: drive a whole muddy smash run, then wash
+00:11 +13: /home/runner/work/truck-smash/truck-smash/test/play_test.dart: build and puzzle screens open
+00:12 +14: /home/runner/work/truck-smash/truck-smash/test/play_test.dart: a damaged saved truck never crashes the game
+00:12 +15: /home/runner/work/truck-smash/truck-smash/test/play_test.dart: (tearDownAll)
+00:12 +15: All tests passed!
