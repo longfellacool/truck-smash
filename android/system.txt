@@ -1,0 +1,80 @@
+12-31 16:49:01.775   547   547 I ExplicitHealthCheckController: Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-31 16:49:01.776   547   547 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:49:01.776   547  1958 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-31 16:49:01.777   547   578 I PackageWatchdog: Syncing state, reason: observing new packages
+12-31 16:49:01.777   547   547 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:49:01.778   547   547 I ExplicitHealthCheckController: Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-31 16:49:01.778   547   547 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:49:01.779   547  1958 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-31 16:49:01.779   547   578 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android, com.google.android.apps.nexuslauncher, com.android.systemui]
+12-31 16:49:01.779   547   578 I PackageWatchdog: Syncing state, reason: updated observers
+12-31 16:49:01.779   547   547 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:49:01.781   547   547 I ExplicitHealthCheckController: Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-31 16:49:01.781   547   547 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:49:01.781   547  1958 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-31 16:49:01.782   547   578 I PackageWatchdog: Syncing state, reason: observing new packages
+12-31 16:49:01.782   547   547 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:49:01.783   547   547 I ExplicitHealthCheckController: Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-31 16:49:01.784   547   547 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:49:01.784   547  1958 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-31 16:49:01.785   547   578 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+12-31 16:49:01.785   547   578 I PackageWatchdog: Syncing state, reason: updated observers
+12-31 16:49:01.785   547   547 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:49:01.786   547   547 I ExplicitHealthCheckController: Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-31 16:49:01.786   547   547 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:49:01.786   547  1958 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-31 16:49:01.787   547   578 I PackageWatchdog: Syncing state, reason: observing new packages
+12-31 16:49:01.787   547   547 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:49:01.788   547   547 I ExplicitHealthCheckController: Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-31 16:49:01.789   547   547 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:49:01.789   547  1958 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-31 16:49:01.789   547   578 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+12-31 16:49:01.789   547   578 I PackageWatchdog: Syncing state, reason: updated observers
+12-31 16:49:01.790   547   547 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:49:01.791   547   547 I ExplicitHealthCheckController: Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-31 16:49:01.791   547   547 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:49:01.791   547  1958 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-31 16:49:01.792   547   578 I PackageWatchdog: Syncing state, reason: observing new packages
+12-31 16:49:01.792   547   547 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:49:01.797   547   547 I ExplicitHealthCheckController: Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-31 16:49:01.797   547   547 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:49:01.797   547  1957 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-31 16:49:01.798   547   578 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+12-31 16:49:01.798   547   578 I PackageWatchdog: Syncing state, reason: updated observers
+12-31 16:49:01.798   547   547 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:49:01.799   547   547 I ExplicitHealthCheckController: Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-31 16:49:01.800   547   547 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:49:01.800   547  1957 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-31 16:49:01.801   547   578 I PackageWatchdog: Syncing state, reason: observing new packages
+12-31 16:49:01.801   547   547 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:49:01.802   547   547 I ExplicitHealthCheckController: Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-31 16:49:01.802   547   547 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:49:01.802   547  1957 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-31 16:49:01.803   547   578 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+12-31 16:49:01.803   547   578 I PackageWatchdog: Syncing state, reason: updated observers
+12-31 16:49:01.803   547   547 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:49:01.805   547   547 I ExplicitHealthCheckController: Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-31 16:49:01.805   547   547 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:49:01.805   547  1957 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-31 16:49:01.805   547   578 I PackageWatchdog: Syncing state, reason: observing new packages
+12-31 16:49:01.806   547   547 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:49:01.807   547   547 I ExplicitHealthCheckController: Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-31 16:49:01.807   547   547 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:49:01.807   547  1957 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-31 16:49:01.808   547   578 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android, com.google.android.networkstack]
+12-31 16:49:01.808   547   578 I PackageWatchdog: Syncing state, reason: updated observers
+12-31 16:49:01.808   547   547 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:49:01.809   547   547 I ExplicitHealthCheckController: Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-31 16:49:01.810   547   547 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:49:01.810   547  1957 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-31 16:49:01.811   547   578 I PackageWatchdog: Syncing state, reason: observing new packages
+12-31 16:49:01.811   547   578 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+12-31 16:49:01.811   547   578 I PackageWatchdog: Syncing state, reason: updated observers
+12-31 16:49:01.811   547   578 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+12-31 16:49:01.811   547   578 I PackageWatchdog: Saving observer state to file
+12-31 16:49:01.814   547   547 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:49:01.816   547   547 I ExplicitHealthCheckController: Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-31 16:49:01.816   547   547 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:49:01.816   547  1957 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-31 16:51:38.024   547  2548 I am_kill : [0,4903,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,isolated not needed]
+12-31 16:51:38.100   547  2056 I am_proc_died: [0,4903,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,10]

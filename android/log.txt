@@ -1,0 +1,30 @@
+12-31 16:44:16.720  2881  2881 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 16:44:16.741  2881  2881 I AndroidRuntime: Using default boot image
+12-31 16:44:16.741  2881  2881 I AndroidRuntime: Leaving lock profiling enabled
+12-31 16:44:17.009  2881  2881 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-31 16:44:17.656  2881  2881 I AndroidRuntime: VM exiting with result code 0.
+12-31 16:45:03.060  3057  4898 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-31 16:45:07.686  3057  3057 I chromium: [INFO:CONSOLE(4713)] "space chip: Android Emulator OpenGL ES Translator (Google SwiftShader) level 3", source: file:///android_asset/flutter_assets/assets/space/index.html (4713)
+12-31 16:45:27.559  3057  3057 I chromium: [INFO:CONSOLE(4713)] "space made 22.8s", source: file:///android_asset/flutter_assets/assets/space/index.html (4713)
+12-31 16:45:30.716  3057  3057 I chromium: [INFO:CONSOLE(30)] "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.", source: file:///android_asset/flutter_assets/assets/space/index.html (30)
+12-31 16:45:30.720  3057  3057 I chromium: [INFO:CONSOLE(4713)] "space compiled 25.5s programs 13", source: file:///android_asset/flutter_assets/assets/space/index.html (4713)
+12-31 16:47:05.115  3057  3057 I chromium: [INFO:CONSOLE(4713)] "space warm 120.2s programs 14", source: file:///android_asset/flutter_assets/assets/space/index.html (4713)
+12-31 16:47:13.425  3057  3057 I chromium: [INFO:CONSOLE(4713)] "space check: 0/1014: 1.00 1.00 | error 0 | calls 1", source: file:///android_asset/flutter_assets/assets/space/index.html (4713)
+12-31 16:47:13.437  3057  3057 I chromium: [INFO:CONSOLE(4713)] "space mode Eo geometries 61 textures 42 programs 24 at 128.5s", source: file:///android_asset/flutter_assets/assets/space/index.html (4713)
+12-31 16:47:31.340  3057  3057 I chromium: [INFO:CONSOLE(4713)] "space 3 1.00 3 fps", source: file:///android_asset/flutter_assets/assets/space/index.html (4713)
+12-31 16:47:50.279  4903  4970 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-31 16:47:50.279  4903  4970 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-31 16:47:51.364  3057  3057 I chromium: [INFO:CONSOLE(4713)] "space chip: Android Emulator OpenGL ES Translator (Google SwiftShader) level 3", source: file:///android_asset/flutter_assets/assets/space/index.html (4713)
+12-31 16:48:05.254  3057  3057 I chromium: [INFO:CONSOLE(4713)] "space made 15.6s", source: file:///android_asset/flutter_assets/assets/space/index.html (4713)
+12-31 16:48:07.682  3057  3057 I chromium: [INFO:CONSOLE(30)] "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.", source: file:///android_asset/flutter_assets/assets/space/index.html (30)
+12-31 16:48:07.683  3057  3057 I chromium: [INFO:CONSOLE(4713)] "space compiled 16.9s programs 15", source: file:///android_asset/flutter_assets/assets/space/index.html (4713)
+12-31 16:49:01.373  4903  4970 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-31 16:49:01.382  4903  4970 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-31 16:49:02.197  3057  3057 I chromium: [INFO:CONSOLE(4713)] "space chip: Android Emulator OpenGL ES Translator (Google SwiftShader) level 3", source: file:///android_asset/flutter_assets/assets/space/index.html (4713)
+12-31 16:49:17.202  3057  3057 I chromium: [INFO:CONSOLE(4713)] "space made 15.3s", source: file:///android_asset/flutter_assets/assets/space/index.html (4713)
+12-31 16:49:17.668  3057  3057 I chromium: [INFO:CONSOLE(30)] "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.", source: file:///android_asset/flutter_assets/assets/space/index.html (30)
+12-31 16:49:17.669  3057  3057 I chromium: [INFO:CONSOLE(4713)] "space compiled 16.4s programs 15", source: file:///android_asset/flutter_assets/assets/space/index.html (4713)
+12-31 16:51:01.218  3057  3057 I chromium: [INFO:CONSOLE(4713)] "space warm 115.6s programs 16", source: file:///android_asset/flutter_assets/assets/space/index.html (4713)
+12-31 16:51:12.386  3057  3057 I chromium: [INFO:CONSOLE(4713)] "space check: 0/1014: 1.00 1.00 | error 0 | calls 1", source: file:///android_asset/flutter_assets/assets/space/index.html (4713)
+12-31 16:51:12.386  3057  3057 I chromium: [INFO:CONSOLE(4713)] "space mode qh geometries 85 textures 42 programs 26 at 131.0s", source: file:///android_asset/flutter_assets/assets/space/index.html (4713)
+12-31 16:51:27.759  3057  3057 I chromium: [INFO:CONSOLE(4713)] "space 3 1.00 4 fps", source: file:///android_asset/flutter_assets/assets/space/index.html (4713)
