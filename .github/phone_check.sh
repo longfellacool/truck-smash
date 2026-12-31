@@ -2,14 +2,14 @@
 # Installs the app on a virtual phone, opens Space Smash and takes pictures.
 set -x
 O=/tmp/shots/android; mkdir -p $O
-adb install -r build/app/outputs/flutter-apk/app-debug.apk
+adb install -r build/app/outputs/flutter-apk/app-release.apk
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell am force-stop com.google.android.apps.nexuslauncher
 adb logcat -G 16M
 adb logcat -c
 adb shell monkey -p com.chrisesquivel.truck_smash -c android.intent.category.LAUNCHER 1
-sleep 45; adb exec-out screencap -p > $O/1-home.png
+sleep 30; adb exec-out screencap -p > $O/1-home.png
 read W H < <(python3 -c "import struct;d=open('$O/1-home.png','rb').read(24);print(*struct.unpack('>II',d[16:24]))")
 adb shell input tap $((W*20/100)) $((H*55/100))
 sleep 25; adb exec-out screencap -p > $O/2-loading.png

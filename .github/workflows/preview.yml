@@ -50,11 +50,11 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
       - run: flutter create --platforms=android --org com.chrisesquivel --project-name truck_smash .
       - run: flutter pub get
-      - name: Build a test copy
-        run: flutter build apk --debug --target-platform android-x64
+      - name: Build the release version
+        run: flutter build apk --release --target-platform android-x64
       - name: Let the virtual phone run fast
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
