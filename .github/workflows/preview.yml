@@ -1,7 +1,7 @@
 name: Preview pictures
 
 # Plays the game on work branches and saves pictures of every screen to the
-# "preview" branch. Makes no release, so phones never see it.
+# "preview" branches. Makes no release, so phones never see it.
 on:
   push:
     branches: ["work/**"]
@@ -9,9 +9,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: preview-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   preview:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -26,34 +31,40 @@ jobs:
           flutter analyze --no-fatal-infos --no-fatal-warnings > /tmp/shots/analyze.txt 2>&1 || true
           SHOTS=/tmp/shots flutter test --reporter expanded > /tmp/shots/test.txt 2>&1 || true
           tail -5 /tmp/shots/test.txt
+      - name: Save pictures
+        run: bash .github/save_preview.sh preview "${{ github.token }}"
+
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [34, 35]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
+      - run: flutter create --platforms=android --org com.chrisesquivel --project-name truck_smash .
+      - run: flutter pub get
       - name: Build a test copy
-        run: flutter build apk --debug --target-platform android-x64 > /tmp/shots/build.txt 2>&1 || true
+        run: flutter build apk --debug --target-platform android-x64
       - name: Let the virtual phone run fast
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - name: Try it on a virtual phone (swangle_indirect)
+      - name: Try it on a virtual phone
+        timeout-minutes: 14
         continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_5
-          cores: 4
-          ram-size: 6144M
-          emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
-          disable-animations: true
-          script: bash .github/phone_check.sh a
-      - name: Try it on a virtual phone (swiftshader_indirect)
-        continue-on-error: true
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_5
@@ -61,12 +72,7 @@ jobs:
           ram-size: 6144M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
           disable-animations: true
-          script: bash .github/phone_check.sh b
+          script: timeout 420 bash .github/phone_check.sh
       - name: Save pictures
-        run: |
-          cd /tmp/shots
-          echo "${{ github.sha }}" > commit.txt
-          git init -q -b preview
-          git add -A
-          git -c user.name=preview -c user.email=preview@users.noreply.github.com commit -qm "Preview of ${{ github.sha }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" preview
+        if: always()
+        run: bash .github/save_preview.sh "preview-${{ matrix.api }}" "${{ github.token }}"

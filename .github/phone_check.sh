@@ -1,7 +1,7 @@
 #!/bin/bash
 # Installs the app on a virtual phone, opens Space Smash and takes pictures.
 set -x
-O=/tmp/shots/android-$1; mkdir -p $O
+O=/tmp/shots/android; mkdir -p $O
 adb install -r build/app/outputs/flutter-apk/app-debug.apk
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put secure immersive_mode_confirmations confirmed
