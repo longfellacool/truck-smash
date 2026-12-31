@@ -11,11 +11,11 @@ Each truck goes through four steps:
 
 Finishing a build gets a spoken cheer too (it uses the phone's own text-to-speech voice). To change the name, edit `kPlayerName` in `lib/voice.dart`.
 
-### Space Smash (3D)
+### All in 3D
 
-His own truck from the garage, driving on an icy moon in real 3D. Slide a finger to steer, **ZAP!** shoots lasers that find the nearest rock, the arrow jumps. Eight smashes give rocket power. No losing.
+The whole game is in real 3D: building, bolting, painting, the smash track, the truck wash, the garage, the stadium and **Space Smash** on the moon. Trucks use PBR materials (metal, rubber, glass, rust, mud) and 14 skins: gloss, rainbow, lava, tiger, spots, stars, carbon, camo, flames, gator, rust, galaxy, chrome and gold.
 
-The 3D code is in `space3d/` (three.js). After changing it, run `npm install && npm run build` in that folder: it packs everything into `assets/space/index.html`, which works offline. `node shoot.mjs` plays it and takes pictures. Slower phones step down to lighter graphics by themselves.
+The 3D code is in `space3d/` (three.js). After changing it, run `npm install && npm run build` in that folder: it packs everything into `assets/space/index.html`, which works offline. `node shoot.mjs` plays it and takes pictures, `node pictures.mjs` retakes the home screen and puzzle photos. Slower phones step down to lighter graphics by themselves. A phone that can't run 3D at all gets the flat version of the game (the other screens in `lib/`).
 
 ### Make a Truck and the Truck Show
 
@@ -62,7 +62,8 @@ The first command only adds the `android/` folder; it does not touch the game co
 | `lib/trucks.dart` | The 6 trucks, their parts and all the truck drawing |
 | `lib/game_screen.dart` | Build, bolt and paint steps |
 | `lib/smash_screen.dart` | The driving and smashing game |
-| `lib/space_screen.dart` | Space Smash (opens the 3D world) |
+| `space3d/src/` | The 3D game: `truck.js`, `pbr.js` (materials and skins), and one file per place |
+| `lib/world_screen.dart` | Opens the 3D game, plays its sounds and saves |
 | `lib/my_truck.dart` | Home-made trucks: colours, faces, toppers, names |
 | `lib/garage_screen.dart` | Make a Truck |
 | `lib/stadium_screen.dart` | The Truck Show |

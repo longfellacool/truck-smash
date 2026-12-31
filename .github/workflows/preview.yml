@@ -36,7 +36,7 @@ jobs:
 
   phone:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -60,7 +60,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Try it on a virtual phone
-        timeout-minutes: 14
+        timeout-minutes: 22
         continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -72,7 +72,7 @@ jobs:
           ram-size: 6144M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
           disable-animations: true
-          script: timeout 420 bash .github/phone_check.sh
+          script: timeout 780 bash .github/phone_check.sh
       - name: Save pictures
         if: always()
         run: bash .github/save_preview.sh "preview-${{ matrix.api }}" "${{ github.token }}"

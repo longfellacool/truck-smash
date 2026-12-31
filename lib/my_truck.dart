@@ -21,9 +21,14 @@ const List<Color> myTruckColors = [
   Color(0xFF8E24AA),
   Color(0xFFEC407A),
   Color(0xFF37474F),
+  Color(0xFFF5F5F5),
 ];
 
-enum TruckPattern { plain, rainbow, lava, stripes, spots, stars }
+/// Same order as the skins in space3d/src/pbr.js.
+enum TruckPattern {
+  plain, rainbow, lava, stripes, spots, stars, //
+  carbon, camo, flames, scales, rust, galaxy, chrome, gold,
+}
 
 enum TruckFace { none, shark, googly, oneEye }
 
@@ -238,6 +243,33 @@ void _paintPattern(Canvas c, TruckPattern p, Color col) {
           7 + r.nextDouble() * 5,
           _f(contrast),
         );
+      }
+    // The flat backup version only hints at the newer 3D skins.
+    case TruckPattern.carbon:
+    case TruckPattern.camo:
+    case TruckPattern.flames:
+    case TruckPattern.scales:
+    case TruckPattern.rust:
+    case TruckPattern.galaxy:
+    case TruckPattern.chrome:
+    case TruckPattern.gold:
+      final (base, dots) = switch (p) {
+        TruckPattern.carbon => (const Color(0xFF263238), const Color(0xFF37474F)),
+        TruckPattern.camo => (const Color(0xFF7D8B4E), const Color(0xFF3E4A24)),
+        TruckPattern.flames => (col, const Color(0xFFFF9100)),
+        TruckPattern.scales => (col, shade(col, -0.14)),
+        TruckPattern.rust => (col, const Color(0xFF8D4A24)),
+        TruckPattern.galaxy => (const Color(0xFF1A124A), const Color(0xFFD252B2)),
+        TruckPattern.chrome => (const Color(0xFFCFD8DC), const Color(0xFFFFFFFF)),
+        _ => (const Color(0xFFFFB300), const Color(0xFFFFE082)),
+      };
+      c.drawRect(const Rect.fromLTRB(0, 30, 420, 170), _f(base));
+      final r = math.Random(p.index);
+      for (var i = 0; i < 60; i++) {
+        c.drawCircle(
+            Offset(r.nextDouble() * 420, 34 + r.nextDouble() * 130),
+            5 + r.nextDouble() * 11,
+            _f(dots));
       }
     case TruckPattern.stars:
       final r = math.Random(3);

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'home_screen.dart';
 import 'progress.dart';
+import 'puzzle_screen.dart';
 import 'sfx.dart';
 import 'voice.dart';
 
@@ -19,6 +20,7 @@ Future<void> main() async {
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   await Progress.init();
   await Sfx.init();
+  await loadPuzzlePhotos();
   await Voice.init();
   _lifecycle = AppLifecycleListener(
     onHide: () {

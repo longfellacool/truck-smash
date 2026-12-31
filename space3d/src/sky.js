@@ -22,16 +22,16 @@ export function makeSky(renderer, size) {
         gl_FragColor=vec4(col,1.); }`,
   });
   const ball = new THREE.SphereGeometry(10, 32, 24);
-  const bake = (px, disc) => {
+  const all = [], bake = (px, disc) => {
     const rt = new THREE.WebGLCubeRenderTarget(px, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
     const s = new THREE.Scene();
     s.add(new THREE.Mesh(ball, mat(disc)));
     new THREE.CubeCamera(1, 100, rt).update(renderer, s);
-    return rt.texture;
+    all.push(rt); return rt.texture;
   };
   const pm = new THREE.PMREMGenerator(renderer);
   const env = pm.fromCubemap(bake(128, 6)).texture;
-  return { background: bake(size, 16), env };
+  return { background: bake(size, 16), env, dispose: () => { all.forEach((t) => t.dispose()); env.dispose(); } };
 }
 
 /** A planet with a thin glowing shell of scattered light around it. */

@@ -18,6 +18,11 @@ for i in 1 2 3 4; do adb shell input tap $((W*88/100)) $((H*78/100)); sleep 3; d
 adb exec-out screencap -p > $O/3-zap.png
 sleep 30; adb exec-out screencap -p > $O/4-later.png
 adb shell input tap $((W*4/100)) $((H*10/100)); sleep 10; adb exec-out screencap -p > $O/5-back.png
+# The garage is the second card, then the first truck after a swipe.
+adb shell input tap $((W*60/100)) $((H*55/100)); sleep 75; adb exec-out screencap -p > $O/6-garage.png
+adb shell input tap $((W*4/100)) $((H*10/100)); sleep 10; adb exec-out screencap -p > $O/7-back.png
+adb shell input swipe $((W*85/100)) $((H*60/100)) $((W*10/100)) $((H*60/100)) 1500; sleep 3; adb exec-out screencap -p > $O/8-cards.png
+adb shell input tap $((W*60/100)) $((H*55/100)); sleep 80; adb exec-out screencap -p > $O/9-build.png
 adb shell dumpsys meminfo com.chrisesquivel.truck_smash | head -40 > $O/mem.txt
 adb logcat -d -b all > /tmp/full.txt
 grep -E " (chromium|AndroidRuntime) *:" /tmp/full.txt | grep -v primcount | tail -60 > $O/log.txt

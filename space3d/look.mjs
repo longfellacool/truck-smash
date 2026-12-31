@@ -1,0 +1,7 @@
+import puppeteer from 'puppeteer-core'; import { build } from 'esbuild'; import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
+const o = await build({ entryPoints: ['src/look.js'], bundle: true, format: 'iife', write: false }); mkdirSync('shots', { recursive: true });
+writeFileSync('shots/look.html', `<style>@font-face{font-family:F;src:url(data:font/ttf;base64,${readFileSync('../assets/fonts/Fredoka.ttf').toString('base64')})}*{margin:0}</style><b style="font-family:F">.</b><canvas id=c></canvas><script>${o.outputFiles[0].text.replaceAll('</script', '<\\/script')}</script>`);
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'], protocolTimeout: 500000 });
+const list = JSON.parse(process.argv[2]); let i = 0;
+for (const [l, cam] of list) { const p = await b.newPage(); await p.setViewport({ width: 800, height: 400 }); p.on('console', (m) => { if (!m.text().includes('GL Driver')) console.log(i, m.text().slice(0, 1200)); }); p.on('pageerror', (e) => console.log('ERR', e.stack.slice(0, 600))); await p.goto('file://' + process.cwd() + '/shots/look.html'); await p.evaluate(() => document.fonts.ready); await p.evaluate((l, c) => window.look(l, c || undefined), l, cam); await (await p.$('#c')).screenshot({ path: `shots/look${i++}.png` }); await p.close(); }
+await b.close();

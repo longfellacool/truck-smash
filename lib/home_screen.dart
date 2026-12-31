@@ -10,11 +10,11 @@ import 'progress.dart';
 import 'puzzle_screen.dart';
 import 'scenery.dart';
 import 'sfx.dart';
-import 'space_screen.dart';
 import 'stadium_screen.dart';
 import 'trucks.dart';
 import 'ui.dart';
 import 'updater.dart';
+import 'world_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -69,12 +69,18 @@ class _HomeScreenState extends State<HomeScreen>
     super.dispose();
   }
 
-  Future<void> _open(int level) async {
-    Sfx.play('honk');
-    await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => GameScreen(levelIndex: level)),
-    );
-    if (mounted) setState(() {});
+  Future<void> _open(int level) => _openFun(Progress.flat
+      ? GameScreen(levelIndex: level)
+      : WorldScreen(place: World.build, level: level));
+
+  /// His own truck, photographed in 3D.
+  ImageProvider? _myPhoto() {
+    if (Progress.flat) return null;
+    final slot = Progress.mySlot, photo = Progress.photo('truck_$slot');
+    if (photo != null) return MemoryImage(photo);
+    return Progress.myTruckData(slot) == null
+        ? AssetImage('assets/pics/truck_$slot.jpg')
+        : null;
   }
 
   Future<void> _openFun(Widget screen) async {
@@ -102,7 +108,14 @@ class _HomeScreenState extends State<HomeScreen>
           return Stack(
             children: [
               Positioned.fill(
-                child: CustomPaint(painter: SceneryPainter(time: t * 3)),
+                child: Progress.flat
+                    ? CustomPaint(painter: SceneryPainter(time: t * 3))
+                    : Transform.scale(
+                        // A slow drift, like a camera waiting for him.
+                        scale: 1.06 + 0.03 * math.sin(t * math.pi / 2),
+                        child: Image.asset('assets/pics/home.jpg',
+                            fit: BoxFit.cover),
+                      ),
               ),
               SafeArea(
                 child: LayoutBuilder(builder: (context, cons) {
@@ -130,10 +143,10 @@ class _HomeScreenState extends State<HomeScreen>
                                 icon: Icons.rocket_launch_rounded,
                                 color: const Color(0xFF00A86B),
                                 time: t,
-                                picture: 'assets/space/card.jpg',
+                                picture: const AssetImage('assets/pics/space.jpg'),
                                 truck: MyTruck.load(Progress.mySlot),
-                                onTap: () => _openFun(SpaceScreen(
-                                    truck: MyTruck.load(Progress.mySlot))),
+                                onTap: () =>
+                                    _openFun(const WorldScreen(place: World.space)),
                               );
                             }
                             if (k == 1) {
@@ -143,8 +156,11 @@ class _HomeScreenState extends State<HomeScreen>
                                 icon: Icons.build_circle_rounded,
                                 color: const Color(0xFFFF7043),
                                 time: t,
+                                picture: _myPhoto(),
                                 truck: MyTruck.load(Progress.mySlot),
-                                onTap: () => _openFun(const GarageScreen()),
+                                onTap: () => _openFun(Progress.flat
+                                    ? const GarageScreen()
+                                    : const WorldScreen(place: World.garage)),
                               );
                             }
                             if (k == 2) {
@@ -155,9 +171,14 @@ class _HomeScreenState extends State<HomeScreen>
                                 color: const Color(0xFFEC407A),
                                 time: t,
                                 night: true,
+                                picture: Progress.flat
+                                    ? null
+                                    : const AssetImage('assets/pics/show.jpg'),
                                 truck: MyTruck.load(Progress.mySlot),
-                                onTap: () => _openFun(StadiumScreen(
-                                    truck: MyTruck.load(Progress.mySlot))),
+                                onTap: () => _openFun(Progress.flat
+                                    ? StadiumScreen(
+                                        truck: MyTruck.load(Progress.mySlot))
+                                    : const WorldScreen(place: World.show)),
                               );
                             }
                             final i = k - 3;
@@ -272,6 +293,22 @@ class _UpdatePill extends StatelessWidget {
 }
 
 class _LevelCard extends StatelessWidget {
+  Widget _photo() {
+    final mine = Progress.photo('level_$index');
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: SizedBox.expand(
+        child: Image(
+          image: mine != null
+              ? MemoryImage(mine)
+              : AssetImage('assets/pics/level_$index.jpg') as ImageProvider,
+          fit: BoxFit.cover,
+          gaplessPlayback: true,
+        ),
+      ),
+    );
+  }
+
   const _LevelCard({
     required this.index,
     required this.time,
@@ -309,14 +346,16 @@ class _LevelCard extends StatelessWidget {
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(10, 18, 10, 0),
-                        child: CustomPaint(
+                        child: Progress.flat
+                            ? CustomPaint(
                           size: Size.infinite,
                           painter: _CardTruckPainter(
                             level: level,
                             colors: Progress.colorsFor(index),
                             hop: math.max(0.0, math.sin((time + index * 0.6) * math.pi)) * 6,
                           ),
-                        ),
+                        )
+                            : _photo(),
                       ),
                     ),
                     Padding(
@@ -534,7 +573,7 @@ class _FunCard extends StatelessWidget {
   });
 
   /// Shown instead of the drawn truck.
-  final String? picture;
+  final ImageProvider? picture;
   final String title;
   final IconData icon;
   final Color color;
@@ -564,7 +603,7 @@ class _FunCard extends StatelessWidget {
             image: picture == null
                 ? null
                 : DecorationImage(
-                    image: AssetImage(picture!), fit: BoxFit.cover),
+                    image: picture!, fit: BoxFit.cover),
             border: Border.all(color: Colors.white, width: 6),
             boxShadow: const [
               BoxShadow(color: Colors.black38, blurRadius: 12, offset: Offset(0, 6)),

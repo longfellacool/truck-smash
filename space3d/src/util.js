@@ -3,6 +3,8 @@ import * as THREE from 'three';
 export const SUN = new THREE.Vector3(0.68, 0.36, -0.72).normalize();
 export const SUN_COLOR = new THREE.Color(1.0, 0.78, 0.52);
 
+export const NUM = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
+
 let seed = 7;
 export const rnd = () => {
   seed = (seed * 1664525 + 1013904223) >>> 0;

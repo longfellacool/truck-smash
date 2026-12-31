@@ -14,10 +14,10 @@ import 'package:truck_smash/progress.dart';
 import 'package:truck_smash/puzzle_screen.dart';
 import 'package:truck_smash/sfx.dart';
 import 'package:truck_smash/smash_screen.dart';
-import 'package:truck_smash/space_screen.dart';
 import 'package:truck_smash/stadium_screen.dart';
 import 'package:truck_smash/voice.dart';
 import 'package:truck_smash/wash_screen.dart';
+import 'package:truck_smash/world_screen.dart';
 
 /// Plays the game like a child would. Set SHOTS=<folder> to save pictures.
 final String? shots = Platform.environment['SHOTS'];
@@ -240,12 +240,16 @@ void main() {
     await close(t);
   });
 
-  test('Space Smash is packed and gets his truck', () async {
+  test('the 3D game is packed and gets his truck', () async {
     final page = await rootBundle.loadString('assets/space/index.html');
     expect(page, contains('startGame'));
     expect(page.contains('src="http'), isFalse);
-    final s = SpaceScreen.setup(MyTruck.starter(2));
-    expect(s['truck'], [5, 1, 2, 3, 1]);
+    MyTruck.starter(2).save(0);
+    final s = WorldScreen.setup(World.build, 3);
+    expect(s['mode'], 'build');
+    expect((s['truck']! as List).take(5), [5, 1, 2, 3, 1]);
+    expect((s['args']! as Map)['level'], 3);
+    expect((s['names']! as List).length, 2);
   });
 
   test('a damaged saved truck never crashes the game', () {

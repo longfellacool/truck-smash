@@ -47,6 +47,19 @@ const Size kPuzzleImageSize = Size(900, 600);
 
 final Map<int, ui.Image> _imageCache = {};
 
+/// Loads the 3D photos for the puzzles. Without them the drawn ones are used.
+Future<void> loadPuzzlePhotos() async {
+  for (var i = 0; i < puzzleLevels.length; i++) {
+    try {
+      final data = await rootBundle.load('assets/pics/puzzle_$i.jpg');
+      final codec = await ui.instantiateImageCodec(data.buffer.asUint8List(),
+          targetWidth: kPuzzleImageSize.width.toInt(),
+          targetHeight: kPuzzleImageSize.height.toInt());
+      _imageCache[i] = (await codec.getNextFrame()).image;
+    } catch (_) {}
+  }
+}
+
 /// The puzzle picture, drawn once and kept.
 ui.Image puzzleImage(int index) {
   return _imageCache.putIfAbsent(index, () {

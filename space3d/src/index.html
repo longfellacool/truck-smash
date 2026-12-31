@@ -1,20 +1,30 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Space Smash</title><style>
+<title>Truck Smash</title><style>
 @font-face{font-family:F;src:url(data:font/ttf;base64,__FONT__);font-weight:300 700}
 *{margin:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{height:100%;overflow:hidden;background:#0b0f2a;touch-action:none;font:700 24px F,sans-serif;color:#fff}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#load{position:fixed;inset:0;display:grid;place-items:center;font-size:40px;background:radial-gradient(#3b2a8c,#0b0f2a);transition:opacity .7s;pointer-events:none}.ready #load{opacity:0}
-button{position:fixed;border:5px solid #fff;border-radius:50%;color:#fff;font:700 30px F,sans-serif;box-shadow:0 6px 14px #0008;display:grid;place-items:center;transition:transform .08s;touch-action:none}
-button.down{transform:scale(.88)}button svg{width:54%;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
-#home{left:12px;top:10px;width:60px;height:60px;background:#ff7043}
-#jump{left:26px;bottom:22px;width:min(28vh,112px);height:min(28vh,112px);background:#ffa726}
-#zap{right:26px;bottom:20px;width:min(35vh,140px);height:min(35vh,140px);background:#00c27a;font-size:min(9.5vh,38px)}
-#stars{position:fixed;top:14px;left:50%;transform:translateX(-50%);display:flex;gap:3px;padding:2px 16px 5px;border-radius:30px;background:#0b0f2aa0;pointer-events:none}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-size:44px;background:radial-gradient(#ff8a50,#8e24aa 60%,#1a0f3c);transition:opacity .25s;z-index:5}.ready #load{opacity:0;pointer-events:none}#load span{animation:p .5s infinite alternate}
+button{position:fixed;border:5px solid #fff;border-radius:50%;color:#fff;font:700 calc(var(--s,20)*.27vh) F,sans-serif;box-shadow:0 6px 14px #0008;display:grid;place-items:center;transition:transform .08s;touch-action:none;width:calc(var(--s)*1vh);height:calc(var(--s)*1vh);padding:0}
+button.down{transform:scale(.88)}button svg{width:54%;fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.left{left:26px;bottom:20px}.right{right:26px;bottom:18px}.top{right:12px;top:10px}.panel{right:30px;bottom:14px;z-index:3}.panelL{right:calc(38vw - 12vh);bottom:16px;z-index:3;font-size:9vh}
+#home{left:12px;top:10px;width:60px;height:60px;background:#ff7043;z-index:6}
+#stars,#steps,#bar{position:fixed;top:14px;left:50%;transform:translateX(-50%);display:none;pointer-events:none}#stars.show,#steps.show{display:flex;gap:3px;padding:2px 16px 5px;border-radius:30px;background:#0b0f2aa0}
 #stars i{font:normal 32px sans-serif;color:#ffffff40;transition:.2s}#stars i.on{color:#ffd54f;text-shadow:0 0 14px #ffb300;transform:scale(1.15)}
-#big{position:fixed;left:0;right:0;top:27%;text-align:center;font-size:min(15vh,64px);color:#ffe57f;-webkit-text-stroke:10px #3e2723;paint-order:stroke fill;opacity:0;transform:scale(.5);transition:.3s cubic-bezier(.3,1.8,.6,1);pointer-events:none}#big.show{opacity:1;transform:none}
-#hint{position:fixed;right:min(9vh,38px);bottom:min(3vh,12px);font-size:58px;opacity:0;pointer-events:none;filter:drop-shadow(0 3px 5px #000)}#hint.show{opacity:1;animation:p .8s infinite alternate}@keyframes p{to{transform:translateY(-16px)}}
-</style></head><body><canvas id="c"></canvas><div id="stars"></div><div id="big"></div>
-<button id="home"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M6 10v10h12V10"/></svg></button>
-<button id="jump"><svg viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>
-<button id="zap">ZAP!</button><div id="hint">👆</div><div id="load">Blast off...</div><script>__JS__</script></body></html>
+#steps.show{gap:10px;padding:5px 12px}#steps i{font-style:normal;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#ffffff30;font-size:21px}#steps i.on{background:#fff;transform:scale(1.14)}#steps i.done{background:#43a047}
+#bar.show{display:block;width:min(40vw,330px);height:22px;top:20px;border:4px solid #fff;border-radius:14px;background:#0008;overflow:hidden}#bar u{display:block;height:100%;width:0;background:linear-gradient(#ffe57f,#ff9800)}
+#count{display:none;position:fixed;right:18px;top:12px;font-size:34px;text-shadow:0 3px 6px #000a;pointer-events:none}#count.show{display:block}#count.hit{animation:hit .35s}@keyframes hit{40%{transform:scale(1.45)}}
+#big{position:fixed;left:0;right:0;top:20%;text-align:center;font-size:min(14vh,60px);color:#ffe57f;-webkit-text-stroke:10px #3e2723;paint-order:stroke fill;opacity:0;transform:scale(.5);transition:.3s cubic-bezier(.3,1.8,.6,1);pointer-events:none}#big.show{opacity:1;transform:none}#big.side{right:38vw}
+.pop{position:fixed;top:24%;transform:translateX(-50%);font-size:min(13vh,54px);color:#ffeb3b;-webkit-text-stroke:9px #3e2723;paint-order:stroke fill;animation:pop 1s forwards;pointer-events:none}@keyframes pop{0%{transform:translateX(-50%) scale(.3) rotate(-8deg)}20%{transform:translateX(-50%) scale(1.15) rotate(4deg)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-60px)}}
+#hint{position:fixed;left:0;top:0;font-size:56px;opacity:0;pointer-events:none;filter:drop-shadow(0 3px 5px #000);z-index:4}#hint.show{opacity:1}@keyframes p{to{transform:translateY(-12px)}}
+#mud{position:fixed;inset:0;pointer-events:none;opacity:0}#mud svg{position:absolute}#mud.show{animation:mud 1.6s}@keyframes mud{0%,45%{opacity:.92}100%{opacity:0;transform:translateY(9vh)}}
+#panel{display:none;position:fixed;right:10px;top:10px;bottom:10px;width:38vw;background:#0b0f2ab8;border:4px solid #ffffffd0;border-radius:26px;padding:10px 10px 25vh;overflow:hidden}#panel.show{display:flex;flex-direction:column;gap:9px}
+.grid{display:grid;gap:8px;overflow-y:auto;touch-action:pan-y;scrollbar-width:none;align-content:start}.grid::-webkit-scrollbar{display:none}.c5{grid-template-columns:repeat(5,1fr);flex:none}.c4{grid-template-columns:repeat(4,1fr)}.c3{grid-template-columns:repeat(3,1fr)}.skins,.big{flex:1;min-height:0;padding:3px}
+#panel b{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;border:4px solid #ffffff60;font-size:7.5vh;line-height:1}.c5 b{max-height:12.5vh;justify-self:center;width:min(100%,12.5vh)}#panel b.skin{border:0;background-size:cover;background-color:transparent}#panel b.on{border-color:#fff;box-shadow:0 0 0 4px #43a047}#panel b.skin.on{box-shadow:0 0 0 5px #fff}
+.c3 b{max-height:20vh;width:min(100%,20vh);justify-self:center}#panel b.pic{border-radius:22%;background:#ffffff22}.tabs{display:flex;justify-content:space-between;flex:none}#panel .tabs b{width:13.5vh;font-size:6.4vh;background:#ffffff22}#panel .tabs b.on{background:#fff}
+#name{display:none;position:fixed;left:86px;right:calc(38vw + 20px);top:12px;justify-content:center;gap:8px;pointer-events:none}#name.show{display:flex}#name b{pointer-events:auto;border:4px solid #fff;border-radius:30px;padding:6px 18px 8px;font-size:min(7vh,27px);white-space:nowrap;box-shadow:0 4px 8px #0006}
+#slots{display:none}#slots.show{display:flex;flex-direction:column;gap:10px;position:fixed;left:14px;bottom:14px}#slots b{width:56px;height:56px;border-radius:18px;border:4px solid #ffffff70;display:grid;place-items:center;text-shadow:0 2px 3px #000}#slots b.on{border-color:#fff;box-shadow:0 0 0 4px #43a047}
+#toys{display:none}#toys.show{display:flex;position:fixed;left:0;right:0;bottom:7px;justify-content:space-evenly;pointer-events:none}#toys button{--s:21;position:static;font-size:11.5vh;background:#fff8e1e0;pointer-events:auto}
+#end{display:none}#end.show{display:flex;position:fixed;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:1.4vh;background:#0006;text-shadow:0 3px 8px #000a}#end h1{font-size:min(13vh,54px)}#end h2{font-size:min(9.5vh,40px);color:#ffd54f}#end h3{font-size:6.5vh}#end p i{font:normal 13vh/1 sans-serif;color:#ffc107}#end div{display:flex;gap:26px;align-items:center}#end button{--s:20;position:static}#end button.main{--s:26}
+</style></head><body><canvas id="c"></canvas><div id="mud"></div><div id="pops"></div><div id="stars"></div><div id="steps"></div><div id="bar"></div><div id="count"></div><div id="big"></div><div id="panel"></div><div id="name"></div><div id="slots"></div><div id="toys"></div><div id="ctl"></div><div id="end"></div>
+<button id="home"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M6 10v10h12V10"/></svg></button><div id="hint">👆</div><div id="load"><span>VROOM...</span></div><script>__JS__</script></body></html>
