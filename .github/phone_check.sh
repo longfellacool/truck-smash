@@ -4,6 +4,9 @@ set -x
 O=/tmp/shots/android; mkdir -p $O
 adb install -r build/app/outputs/flutter-apk/app-debug.apk
 adb shell settings put system accelerometer_rotation 0
+adb shell settings put secure immersive_mode_confirmations confirmed
+adb shell settings put global hide_error_dialogs 1
+adb shell am force-stop com.google.android.apps.nexuslauncher
 adb logcat -c
 adb shell monkey -p com.chrisesquivel.truck_smash -c android.intent.category.LAUNCHER 1
 sleep 45; adb exec-out screencap -p > $O/1-home.png
@@ -14,5 +17,5 @@ for i in 1 2 3 4; do adb shell input tap $((W*88/100)) $((H*78/100)); sleep 3; d
 adb exec-out screencap -p > $O/3-zap.png
 sleep 30; adb exec-out screencap -p > $O/4-later.png
 adb shell input tap $((W*4/100)) $((H*10/100)); sleep 10; adb exec-out screencap -p > $O/5-back.png
-adb logcat -d | grep -iE "flutter|chromium|AndroidRuntime|webview" | tail -150 > $O/log.txt
+adb logcat -d | grep -E " (chromium|flutter|AndroidRuntime|cr_.*) *:|FATAL|Fatal signal" | tail -120 > $O/log.txt
 true

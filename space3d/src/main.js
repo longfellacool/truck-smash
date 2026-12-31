@@ -209,7 +209,7 @@ function start({ truck: cfg = [6, 0, 1, 1, 0], player = 'Isaiah', tier = 0, test
     const ms = last ? now - last : 16; last = now;
     if (ms < 400) { sum += ms; frames++; }
     // Slower phone? Draw a little less sharply, then remember a lighter setting for next time.
-    if (frames >= 50) { const avg = sum / frames; sum = frames = 0; if (st.t > 4 && avg > 27) { if (dpr > 0.62) { dpr *= 0.86; fit(); } else if (++slow === 2 && tier < 3) tell('tier', tier + 1); } }
+    if (frames >= 50) { const avg = sum / frames; sum = frames = 0; console.log('space', tier, dpr.toFixed(2), Math.round(1000 / avg) + ' fps', Math.round(-st.z) + ' m'); if (st.t > 4 && avg > 27) { if (dpr > 0.62) { dpr *= 0.86; fit(); } else if (++slow === 2 && tier < 3) tell('tier', tier + 1); } }
     const dt = Math.min(0.05, ms / 1000); step(dt); post.render(dt, st.t, st.flash);
   }
   world.update(0, 0);
