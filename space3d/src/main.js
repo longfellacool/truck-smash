@@ -12,13 +12,33 @@ const tell = (kind, a = '', b = '') => { if (window.Game) window.Game.postMessag
 const sfx = (n, v = 1) => tell('sfx', n, v);
 const NUM = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
 
-function start({ truck: cfg = [6, 0, 1, 1, 0], player = 'Isaiah', tier = 0, test = false } = {}) {
+/** Picks a starting level for this phone's graphics chip. 0 = best, 3 = lightest. */
+function chipTier(gl) {
+  const x = gl.getExtension('WEBGL_debug_renderer_info'), n = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+  const adreno = +(/Adreno.*?(\d{3})/.exec(n) || [])[1], mali = +(/Mali-G(\d+)/.exec(n) || [])[1];
+  let t = 1;
+  if (/swiftshader|llvmpipe|software|emulator|translator/i.test(n)) t = 3;
+  else if (adreno) t = adreno >= 730 ? 0 : adreno >= 640 ? 1 : adreno >= 610 ? 2 : 3;
+  else if (/Immortalis|Xclipse/.test(n) || mali >= 700) t = 0;
+  else if (mali) t = mali >= 76 && mali < 100 ? 1 : mali >= 610 ? 1 : 2;
+  else if (/PowerVR/.test(n)) t = 2;
+  return [t, n];
+}
+
+async function start({ truck: cfg = [6, 0, 1, 1, 0], player = 'Isaiah', tier = 0, test = false } = {}) {
   const canvas = $('c');
+  // Loading in small bites keeps the phone responsive.
+  const breathe = () => (test ? null : new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))));
+  await breathe();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  const [chip, chipName] = chipTier(renderer.getContext());
+  if (!test) tier = Math.max(tier, chip);
+  console.log('space chip:', chipName, 'level', tier);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.NoToneMapping;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(62, 2, 0.3, 3200);
   camera.layers.enable(1);
-  const sky = makeSky(renderer, test ? 512 : 768);
+  const sky = makeSky(renderer, test ? 512 : [768, 640, 512, 320][tier]);
+  await breathe();
   scene.background = sky.background; scene.environment = sky.env; scene.environmentIntensity = 0.75;
 
   const sun = new THREE.DirectionalLight(SUN_COLOR, 4.6);
@@ -36,13 +56,17 @@ function start({ truck: cfg = [6, 0, 1, 1, 0], player = 'Isaiah', tier = 0, test
   ];
   for (const [p] of planets) scene.add(p);
 
-  const world = makeWorld(scene, tier), truck = makeTruck(cfg, world);
+  await breathe();
+  const world = makeWorld(scene, tier);
+  await breathe();
+  const truck = makeTruck(cfg, world);
   scene.add(truck.root);
   let post = new Post(renderer, scene, camera, tier); post.track(truck.root);
 
   const snow = makeSnow([5000, 3500, 2000, 1000][tier]), puffs = new Puffs(1400);
   scene.add(snow, ...puffs.meshes);
 
+  await breathe();
   // ------------------------------------------------ things to smash
   const lava = new THREE.MeshStandardMaterial({ color: '#2a1a18', roughness: 0.9, flatShading: true });
   lava.onBeforeCompile = (s) => {
@@ -116,7 +140,7 @@ function start({ truck: cfg = [6, 0, 1, 1, 0], player = 'Isaiah', tier = 0, test
   const boltGeo = new THREE.CapsuleGeometry(0.075, 2.6, 4, 8).rotateX(Math.PI / 2), boltMat = glow('#5dffb0', 6);
   function jump() { st.idle = 0; if (st.air) return; st.air = true; st.vy = 11; sfx('boing', 0.7); }
   const press = (id, f) => { const b = $(id); b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); b.classList.add('down'); f(); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => b.classList.remove('down')); };
-  press('zap', zap); press('jump', jump); press('home', () => tell('home'));
+  press('zap', zap); press('jump', jump);
   let finger = null;
   const steer = (e) => { st.idle = 0; st.want = THREE.MathUtils.clamp((e.clientX / innerWidth - 0.5) * 24, -8, 8); };
   canvas.addEventListener('pointerdown', (e) => { finger = e.pointerId; steer(e); });
@@ -214,6 +238,9 @@ function start({ truck: cfg = [6, 0, 1, 1, 0], player = 'Isaiah', tier = 0, test
   }
   world.update(0, 0);
   step(1 / 60);
+  await breathe();
+  if (!test) await renderer.compileAsync(scene, camera);
+  await breathe();
   const gl = renderer.getContext();
   console.log('space check:', post.settle(), '| error', gl.getError(), '|', gl.getParameter(gl.VERSION), '| float', !!gl.getExtension('EXT_color_buffer_float'), '| half', !!gl.getExtension('EXT_color_buffer_half_float'), '| calls', renderer.info.render.calls);
   $('stars').innerHTML = '<i>★</i>'.repeat(8); document.body.classList.add('ready');
@@ -222,5 +249,6 @@ function start({ truck: cfg = [6, 0, 1, 1, 0], player = 'Isaiah', tier = 0, test
   if (test) window.T = { st, step, zap, jump, targets, shards, camera, scene, renderer, world, info: () => renderer.info, plain: () => { post.look = () => ({ color: 0, near: 0 }); return post.settle(); }, draw: (dt) => post.render(dt, st.t, st.flash) }; else requestAnimationFrame(frame);
 }
 
-window.startGame = (o) => { try { start(o); } catch (e) { console.error(e); tell('fail', String(e)); } };
+$('home').addEventListener('pointerdown', (e) => { e.stopPropagation(); tell('home'); });
+window.startGame = (o) => start(o).catch((e) => { console.error('space failed', e && e.stack); tell('fail', String(e)); });
 tell('ready');
