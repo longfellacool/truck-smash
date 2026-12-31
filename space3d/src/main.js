@@ -67,8 +67,8 @@ async function start({ mode = 'space', args = {}, player = 'Isaiah', tier = 0, t
       // One material at a time, so the phone stays awake while loading.
       for (const n of NEEDS.get(next) || []) { pbr(renderer, n); await breathe(); }
       const m = await next(E, { names, ...a }); console.log('space made', since()); post.scene = m.scene; post.camera = m.camera; post.first = true; E.mode = m; fit(); m.step(1 / 60); await breathe();
-      if (!test) await renderer.compileAsync(m.scene, m.camera); console.log('space compiled', since()); await breathe(); if (!checked) { checked = true; const gl = renderer.getContext(); console.log('space check:', post.settle(), '| error', gl.getError(), '| calls', renderer.info.render.calls); } else post.render(1 / 60, 0, 0);
-      console.log('space mode', next.name, 'geometries', renderer.info.memory.geometries, 'textures', renderer.info.memory.textures, 'at', since()); last = 0; frames = sum = 0; busy = false; document.body.classList.add('ready');
+      if (!test) { if (!post.plain) renderer.setRenderTarget(post.main); const c = renderer.compileAsync(m.scene, m.camera); renderer.setRenderTarget(null); await c; } console.log('space compiled', since(), 'programs', renderer.info.programs.length); await breathe(); if (!test) { await post.warm(breathe); console.log('space warm', since(), 'programs', renderer.info.programs.length); } if (!checked) { checked = true; const gl = renderer.getContext(); console.log('space check:', post.settle(), '| error', gl.getError(), '| calls', renderer.info.render.calls); } else post.render(1 / 60, 0, 0);
+      console.log('space mode', next.name, 'geometries', renderer.info.memory.geometries, 'textures', renderer.info.memory.textures, 'programs', renderer.info.programs.length, 'at', since()); last = 0; frames = sum = 0; busy = false; document.body.classList.add('ready');
     },
     /** Takes a clean photo of the truck for the home screen. */
     snap(key, before, { pos, look, fov }) {

@@ -123,6 +123,20 @@ export class Post {
     });
   }
 
+  /** Draws a new place a few things at a time, so loading never freezes the phone. */
+  async warm(breathe) {
+    const { renderer: r, scene, camera } = this, all = []; camera.updateMatrixWorld();
+    scene.traverse((o) => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) { all.push([o, o.layers.mask]); o.layers.mask = 0; } });
+    for (let i = 0; i < all.length; i += 6) {
+      for (const [o, m] of all.slice(i, i + 6)) o.layers.mask = m;
+      r.setRenderTarget(this.plain ? null : this.main); r.render(scene, camera); r.setRenderTarget(null);
+      for (const [o] of all.slice(i, i + 6)) o.layers.mask = 0;
+      await breathe();
+    }
+    for (const [o, m] of all) o.layers.mask = m;
+    this.first = true;
+  }
+
   draw(tex, target) { this.quad.material = tex; this.renderer.setRenderTarget(target); this.quad.render(this.renderer); }
 
   render(dt, t, flash) {
