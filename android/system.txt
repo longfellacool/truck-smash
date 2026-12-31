@@ -1,0 +1,80 @@
+12-31 16:50:19.922   579  1606 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-31 16:50:20.157   579   618 I PackageWatchdog: Syncing state, reason: observing new packages
+12-31 16:50:20.157   579   618 D PackageWatchdog: rescue-party-observer added the following packages to monitor [android]
+12-31 16:50:20.157   579   618 I PackageWatchdog: Syncing state, reason: updated observers
+12-31 16:50:20.157   579   618 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+12-31 16:50:20.157   579   618 I PackageWatchdog: Saving observer state to file
+12-31 16:50:20.207   579   618 I PackageWatchdog: Syncing state, reason: observing new packages
+12-31 16:50:20.207   579   618 D PackageWatchdog: rescue-party-observer added the following packages to monitor [com.google.android.apps.wallpaper]
+12-31 16:50:20.207   579   618 I PackageWatchdog: Syncing state, reason: updated observers
+12-31 16:50:20.207   579   618 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+12-31 16:50:20.207   579   618 I PackageWatchdog: Saving observer state to file
+12-31 16:50:20.394   579   579 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:50:20.425   579   579 W Looper  : Slow dispatch took 197ms main h=android.os.Handler c=com.android.server.PackageWatchdog$$ExternalSyntheticLambda0@f590beb m=0
+12-31 16:50:20.476   579   579 I ExplicitHealthCheckController: Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-31 16:50:20.476   579   579 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:50:20.553   579  1119 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-31 16:50:25.864   189  4828 I keystore2: system/security/keystore2/watchdog/src/lib.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-31 16:50:36.784   189  4907 I keystore2: system/security/keystore2/watchdog/src/lib.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-31 16:50:41.758   579   643 I am_kill : [0,3525,com.google.android.settings.intelligence,0,change com.google.android.settings.intelligence,161476]
+12-31 16:51:04.392   579   618 I PackageWatchdog: Syncing state, reason: observing new packages
+12-31 16:51:04.392   579   618 D PackageWatchdog: rescue-party-observer added the following packages to monitor [com.google.android.as, com.google.android.as.oss]
+12-31 16:51:04.392   579   618 I PackageWatchdog: Syncing state, reason: updated observers
+12-31 16:51:04.392   579   618 I PackageWatchdog: Not pruning observers, elapsed time: 0ms
+12-31 16:51:04.392   579   618 I PackageWatchdog: Saving observer state to file
+12-31 16:51:04.396   579   579 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:51:04.413   579   579 I ExplicitHealthCheckController: Explicit health check service is connected ComponentInfo{com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-31 16:51:04.413   579   579 I PackageWatchdog: Syncing health check requests for packages: {}
+12-31 16:51:04.414   579  1932 D PackageWatchdog: Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-31 16:55:23.236   579  1120 I am_kill : [0,3811,com.android.traceur,945,empty #17,105292]
+12-31 16:55:23.246   579  1120 I am_kill : [0,3791,com.google.android.healthconnect.controller,955,empty #18,103244]
+12-31 16:55:23.247   579  1120 I am_kill : [0,3044,com.google.android.webview:webview_service,965,empty #19,111164]
+12-31 16:55:23.247   579  1120 I am_kill : [0,3493,com.google.android.ondevicepersonalization.services,965,empty #20,100304]
+12-31 16:55:23.247   579  1120 I am_kill : [0,3462,com.google.android.federatedcompute,975,empty #21,100172]
+12-31 16:55:23.247   579  1120 I am_kill : [0,2900,com.google.android.packageinstaller,975,empty #22,105372]
+12-31 16:55:23.248   579  1120 I am_kill : [0,1564,com.android.providers.calendar,985,empty #23,110316]
+12-31 16:55:23.248   579  1120 I am_kill : [0,3412,com.android.shell,985,empty #24,100820]
+12-31 16:55:23.248   579  1120 I am_kill : [0,3348,com.android.dynsystem:dynsystem,905,empty #25,100988]
+12-31 16:55:23.254   579  1120 I am_kill : [0,2637,com.android.managedprovisioning,995,empty #26,106984]
+12-31 16:55:23.255   579  1120 I am_kill : [0,3335,com.android.dynsystem,915,empty #27,100884]
+12-31 16:55:23.256   579  1120 I am_kill : [0,2335,com.android.imsserviceentitlement,999,empty #28,106644]
+12-31 16:55:23.256   579  1120 I am_kill : [0,3300,com.android.camera2,999,empty #29,104396]
+12-31 16:55:23.257   579  1120 I am_kill : [0,2444,com.google.android.cellbroadcastreceiver,999,empty #30,123020]
+12-31 16:55:23.257   579  1120 I am_kill : [0,3277,com.google.android.onetimeinitializer,999,empty #31,101188]
+12-31 16:55:23.258   579  1120 I am_kill : [0,3137,com.google.android.webview:webview_apk,999,empty #32,137296]
+12-31 16:55:23.260   579  1120 I am_kill : [0,3168,com.google.android.documentsui,999,empty #33,115800]
+12-31 16:55:23.260   579  1120 I am_kill : [0,2762,com.android.externalstorage,999,empty #34,106652]
+12-31 16:55:23.260   579  1120 I am_kill : [0,2700,com.android.carrierdefaultapp,999,empty #35,102988]
+12-31 16:55:23.260   579  1120 I am_kill : [0,2500,com.android.cellbroadcastreceiver,999,empty #36,101452]
+12-31 16:55:23.260   579  1120 I am_kill : [0,1710,com.android.carrierconfig,999,empty #37,102988]
+12-31 16:55:23.260   579  1120 I am_kill : [0,1631,com.google.android.googlesdksetup,999,empty #38,115256]
+12-31 16:55:23.260   579  1120 I am_kill : [0,1666,com.android.keychain,915,empty #39,103876]
+12-31 16:55:23.261   579  1120 I am_kill : [0,1563,com.android.printspooler,999,empty #40,103244]
+12-31 16:55:23.261   579  1120 I am_kill : [0,1890,com.android.localtransport,925,empty #41,103168]
+12-31 16:55:23.261   579  1120 I am_kill : [0,1214,com.android.bluetooth,999,empty #42,102788]
+12-31 16:55:23.441   579  1932 I am_proc_died: [0,3335,com.android.dynsystem,915,19]
+12-31 16:55:23.451   579  1076 I am_proc_died: [0,2900,com.google.android.packageinstaller,975,19]
+12-31 16:55:23.492   579  1314 I am_proc_died: [0,3412,com.android.shell,985,19]
+12-31 16:55:23.512   579  2211 I am_proc_died: [0,3791,com.google.android.healthconnect.controller,955,19]
+12-31 16:55:23.536   579  1090 I am_proc_died: [0,3137,com.google.android.webview:webview_apk,999,19]
+12-31 16:55:23.568   579  1090 I am_proc_died: [0,3277,com.google.android.onetimeinitializer,999,19]
+12-31 16:55:23.597   579  1090 I am_proc_died: [0,3348,com.android.dynsystem:dynsystem,905,19]
+12-31 16:55:23.613   579  1090 I am_proc_died: [0,1666,com.android.keychain,915,19]
+12-31 16:55:23.615   579  1090 I am_proc_died: [0,1564,com.android.providers.calendar,985,19]
+12-31 16:55:23.640   579  1932 I am_proc_died: [0,2637,com.android.managedprovisioning,995,19]
+12-31 16:55:23.655   579   677 I am_proc_died: [0,3811,com.android.traceur,945,19]
+12-31 16:55:23.657   579  2210 I am_proc_died: [0,1890,com.android.localtransport,925,19]
+12-31 16:55:23.660   579  1926 I am_proc_died: [0,1214,com.android.bluetooth,999,19]
+12-31 16:55:23.666   579  1926 I am_proc_died: [0,3044,com.google.android.webview:webview_service,965,19]
+12-31 16:55:23.705   579  2212 I am_proc_died: [0,2762,com.android.externalstorage,999,19]
+12-31 16:55:23.706   579  1925 I am_proc_died: [0,2700,com.android.carrierdefaultapp,999,19]
+12-31 16:55:23.736   579  1931 I am_proc_died: [0,3462,com.google.android.federatedcompute,975,19]
+12-31 16:55:23.737   579   678 I am_proc_died: [0,3493,com.google.android.ondevicepersonalization.services,965,19]
+12-31 16:55:23.752   579  1928 I am_proc_died: [0,2335,com.android.imsserviceentitlement,999,19]
+12-31 16:55:23.797   579  1925 I am_proc_died: [0,3168,com.google.android.documentsui,999,19]
+12-31 16:55:23.817   579  1121 I am_proc_died: [0,1631,com.google.android.googlesdksetup,999,19]
+12-31 16:55:23.817   579  1313 I am_proc_died: [0,2444,com.google.android.cellbroadcastreceiver,999,19]
+12-31 16:55:23.817   579  2265 I am_proc_died: [0,1710,com.android.carrierconfig,999,19]
+12-31 16:55:23.818   579  1926 I am_proc_died: [0,1563,com.android.printspooler,999,19]
+12-31 16:55:23.819   579  1250 I am_proc_died: [0,2500,com.android.cellbroadcastreceiver,999,19]
+12-31 16:55:23.819   579  1077 I am_proc_died: [0,3300,com.android.camera2,999,19]
