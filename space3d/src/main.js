@@ -84,7 +84,7 @@ async function start({ mode = 'space', args = {}, player = 'Isaiah', tier = 0, t
     if (frames >= 50) { const avg = sum / frames; sum = frames = 0; console.log('space', tier, dpr.toFixed(2), Math.round(1000 / avg) + ' fps'); if (m.st.t > 4 && avg > 27) { if (dpr > 0.62) { dpr *= 0.86; fit(); } else if (++slow === 2 && tier < 3) tell('tier', tier + 1); } }
     const dt = Math.min(0.05, ms / 1000); m.step(dt); post.render(dt, m.st.t, m.flash || 0);
   }
-  $('home').addEventListener('pointerdown', () => { if (E.mode && E.mode.leave) E.mode.leave(); });
+  $('home').addEventListener('pointerdown', () => { if (!busy && E.mode && E.mode.leave) E.mode.leave(); });
   canvas.addEventListener('webglcontextlost', () => tell('fail', 'lost')); window.setName = (t) => E.setName && E.setName(t);
   await E.go(MODES[mode], args);
   if (test) window.T = { E, makeThumbs, MODES, get m() { return E.mode; }, get st() { return E.mode.st; }, go: (n, a) => E.go(MODES[n], a), step: (dt) => E.mode.step(dt), draw: (dt) => post.render(dt, E.mode.st.t, E.mode.flash || 0), renderer }; else requestAnimationFrame(frame);
