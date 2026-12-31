@@ -213,10 +213,13 @@ function start({ truck: cfg = [6, 0, 1, 1, 0], player = 'Isaiah', tier = 0, test
     const dt = Math.min(0.05, ms / 1000); step(dt); post.render(dt, st.t, st.flash);
   }
   world.update(0, 0);
+  step(1 / 60);
+  const gl = renderer.getContext();
+  console.log('space check:', post.settle(), '| error', gl.getError(), '|', gl.getParameter(gl.VERSION), '| float', !!gl.getExtension('EXT_color_buffer_float'), '| half', !!gl.getExtension('EXT_color_buffer_half_float'), '| calls', renderer.info.render.calls);
   $('stars').innerHTML = '<i>★</i>'.repeat(8); document.body.classList.add('ready');
   tell('say', `Space smash! Drive, ${player}!`); sfx('rev');
   canvas.addEventListener('webglcontextlost', () => tell('fail', 'lost'));
-  if (test) window.T = { st, step, zap, jump, targets, shards, camera, scene, renderer, world, info: () => renderer.info, draw: (dt) => post.render(dt, st.t, st.flash) }; else requestAnimationFrame(frame);
+  if (test) window.T = { st, step, zap, jump, targets, shards, camera, scene, renderer, world, info: () => renderer.info, plain: () => { post.look = () => ({ color: 0, near: 0 }); return post.settle(); }, draw: (dt) => post.render(dt, st.t, st.flash) }; else requestAnimationFrame(frame);
 }
 
 window.startGame = (o) => { try { start(o); } catch (e) { console.error(e); tell('fail', String(e)); } };

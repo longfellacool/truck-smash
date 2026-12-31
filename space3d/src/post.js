@@ -11,8 +11,7 @@ export class Post {
   constructor(renderer, scene, camera, tier) {
     Object.assign(this, { renderer, scene, camera, tier });
     const hf = { type: THREE.HalfFloatType };
-    this.main = new THREE.WebGLRenderTarget(4, 4, { ...hf, samples: tier === 0 ? 4 : tier === 1 ? 2 : 0 });
-    this.main.depthTexture = new THREE.DepthTexture(4, 4);
+    this.plain = false; this.makeMain(tier === 0 ? 4 : tier === 1 ? 2 : 0, THREE.UnsignedIntType);
     this.air = new THREE.WebGLRenderTarget(4, 4, hf);
     this.vel = new THREE.WebGLRenderTarget(4, 4, hf);
     this.bloom = new UnrealBloomPass(new THREE.Vector2(64, 64), 0.17, 0.55, 1.3);
@@ -65,7 +64,40 @@ export class Post {
     this.quad = new FullScreenQuad();
   }
 
+  makeMain(samples, depthType) {
+    if (this.main) { this.main.depthTexture.dispose(); this.main.dispose(); }
+    const m = this.main = new THREE.WebGLRenderTarget(this.w || 4, this.h || 4, { type: THREE.HalfFloatType, samples });
+    m.depthTexture = new THREE.DepthTexture(this.w || 4, this.h || 4, depthType);
+    for (const k of ['velMat', 'airMat', 'outMat']) if (this[k]) { const u = this[k].uniforms; u.tDepth.value = m.depthTexture; if (u.tMain) u.tMain.value = m.texture; }
+  }
+
+  /** Looks at the picture itself: is there really a world in it? */
+  look() {
+    const r = this.renderer, W = 24, H = 12, rt = new THREE.WebGLRenderTarget(W, H), px = new Uint8Array(W * H * 4);
+    const mat = new THREE.ShaderMaterial({ uniforms: { a: { value: this.main.texture }, d: { value: this.main.depthTexture } }, vertexShader: VERT, depthTest: false,
+      fragmentShader: 'varying vec2 vUv; uniform sampler2D a,d; void main(){ vec3 c=texture2D(a,vUv).rgb; gl_FragColor=vec4(clamp(dot(c,vec3(1.)),0.,1.),step(texture2D(d,vUv).r,.9999),step(.0001,texture2D(d,vUv).r),1.); }' });
+    this.draw(mat, rt); r.readRenderTargetPixels(rt, 0, 0, W, H, px);
+    let color = 0, near = 0; for (let i = 0; i < px.length; i += 4) { if (px[i] > 5) color++; if (px[i + 1] > 128 && px[i + 2] > 128) near++; }
+    mat.dispose(); rt.dispose(); r.setRenderTarget(null);
+    return { color: color / (W * H), near: near / (W * H) };
+  }
+
+  /** Tries simpler and simpler ways to draw until one works on this phone. */
+  settle() {
+    const ways = [[this.main.samples, THREE.UnsignedIntType], [0, THREE.UnsignedIntType], [0, THREE.FloatType], [0, THREE.UnsignedShortType]], log = [];
+    for (let i = 0; i < ways.length; i++) {
+      if (i) this.makeMain(...ways[i]);
+      this.first = true; this.render(1 / 60, 0, 0);
+      const s = this.look(); log.push(`${ways[i][0]}/${ways[i][1]}: ${s.color.toFixed(2)} ${s.near.toFixed(2)}`);
+      if (s.color > 0.5 && s.near > 0.2) return log.join(', ');
+    }
+    this.plain = true; this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.1;
+    this.scene.fog = new THREE.FogExp2('#5a5578', 0.0042);
+    return log.join(', ') + ' -> plain';
+  }
+
   setSize(w, h) {
+    this.w = w; this.h = h;
     this.main.setSize(w, h); this.bloom.setSize(w, h);
     this.air.setSize(Math.ceil(w * 0.4), Math.ceil(h * 0.4)); this.vel.setSize(Math.ceil(w / 2), Math.ceil(h / 2));
     this.velMat.uniforms.size.value.set(this.vel.width, this.vel.height);
@@ -92,6 +124,7 @@ export class Post {
     const { renderer: r, scene, camera } = this;
     camera.updateMatrixWorld();
     this.VP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); this.invVP.copy(this.VP).invert();
+    if (this.plain) { r.setRenderTarget(null); r.render(scene, camera); return; }
     if (this.first) { this.prevVP.copy(this.VP); this.first = false; }
     r.setRenderTarget(this.main); r.render(scene, camera);
     if (this.tier < 3) {

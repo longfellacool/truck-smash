@@ -58,7 +58,8 @@ export function fracture(count, hullPlanes) {
     };
     const a = make(false), b = make(true), g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b], 3));
-    g.addGroup(0, a.length / 3, 0); g.addGroup(a.length / 3, b.length / 3, 1);
+    if (a.length) g.addGroup(0, a.length / 3, 0);
+    if (b.length) g.addGroup(a.length / 3, b.length / 3, 1);
     g.computeVertexNormals();
     pieces.push({ geo: g, mid });
   }
