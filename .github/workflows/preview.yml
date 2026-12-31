@@ -26,6 +26,29 @@ jobs:
           flutter analyze --no-fatal-infos --no-fatal-warnings > /tmp/shots/analyze.txt 2>&1 || true
           SHOTS=/tmp/shots flutter test --reporter expanded > /tmp/shots/test.txt 2>&1 || true
           tail -5 /tmp/shots/test.txt
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Build a test copy
+        run: flutter build apk --debug --target-platform android-x64 > /tmp/shots/build.txt 2>&1 || true
+      - name: Let the virtual phone run fast
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Try it on a virtual phone
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          cores: 4
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash .github/phone_check.sh
       - name: Save pictures
         run: |
           cd /tmp/shots

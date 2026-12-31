@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Space Smash</title><style>
+@font-face{font-family:F;src:url(data:font/ttf;base64,__FONT__);font-weight:300 700}
+*{margin:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:#0b0f2a;touch-action:none;font:700 24px F,sans-serif;color:#fff}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-size:40px;background:radial-gradient(#3b2a8c,#0b0f2a);transition:opacity .7s;pointer-events:none}.ready #load{opacity:0}
+button{position:fixed;border:5px solid #fff;border-radius:50%;color:#fff;font:700 30px F,sans-serif;box-shadow:0 6px 14px #0008;display:grid;place-items:center;transition:transform .08s;touch-action:none}
+button.down{transform:scale(.88)}button svg{width:54%;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+#home{left:12px;top:10px;width:60px;height:60px;background:#ff7043}
+#jump{left:26px;bottom:22px;width:min(28vh,112px);height:min(28vh,112px);background:#ffa726}
+#zap{right:26px;bottom:20px;width:min(35vh,140px);height:min(35vh,140px);background:#00c27a;font-size:min(9.5vh,38px)}
+#stars{position:fixed;top:14px;left:50%;transform:translateX(-50%);display:flex;gap:3px;padding:2px 16px 5px;border-radius:30px;background:#0b0f2aa0;pointer-events:none}
+#stars i{font:normal 32px sans-serif;color:#ffffff40;transition:.2s}#stars i.on{color:#ffd54f;text-shadow:0 0 14px #ffb300;transform:scale(1.15)}
+#big{position:fixed;left:0;right:0;top:27%;text-align:center;font-size:min(15vh,64px);color:#ffe57f;-webkit-text-stroke:10px #3e2723;paint-order:stroke fill;opacity:0;transform:scale(.5);transition:.3s cubic-bezier(.3,1.8,.6,1);pointer-events:none}#big.show{opacity:1;transform:none}
+#hint{position:fixed;right:min(9vh,38px);bottom:min(3vh,12px);font-size:58px;opacity:0;pointer-events:none;filter:drop-shadow(0 3px 5px #000)}#hint.show{opacity:1;animation:p .8s infinite alternate}@keyframes p{to{transform:translateY(-16px)}}
+</style></head><body><canvas id="c"></canvas><div id="stars"></div><div id="big"></div>
+<button id="home"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M6 10v10h12V10"/></svg></button>
+<button id="jump"><svg viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>
+<button id="zap">ZAP!</button><div id="hint">👆</div><div id="load">Blast off...</div><script>__JS__</script></body></html>

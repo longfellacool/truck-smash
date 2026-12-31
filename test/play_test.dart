@@ -14,6 +14,7 @@ import 'package:truck_smash/progress.dart';
 import 'package:truck_smash/puzzle_screen.dart';
 import 'package:truck_smash/sfx.dart';
 import 'package:truck_smash/smash_screen.dart';
+import 'package:truck_smash/space_screen.dart';
 import 'package:truck_smash/stadium_screen.dart';
 import 'package:truck_smash/voice.dart';
 import 'package:truck_smash/wash_screen.dart';
@@ -237,6 +238,14 @@ void main() {
       await shot(t, 'puzzle-$i-picture');
     }
     await close(t);
+  });
+
+  test('Space Smash is packed and gets his truck', () async {
+    final page = await rootBundle.loadString('assets/space/index.html');
+    expect(page, contains('startGame'));
+    expect(page.contains('src="http'), isFalse);
+    final s = SpaceScreen.setup(MyTruck.starter(2));
+    expect(s['truck'], [5, 1, 2, 3, 1]);
   });
 
   test('a damaged saved truck never crashes the game', () {

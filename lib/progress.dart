@@ -23,6 +23,13 @@ class Progress {
     await _prefs?.setString('mytruck_$slot', data);
   }
 
+  /// 0 = all the 3D effects, 3 = lightest (for slower phones).
+  static int get spaceTier => (_prefs?.getInt('space_tier') ?? 0).clamp(0, 3);
+
+  static Future<void> saveSpaceTier(int tier) async {
+    await _prefs?.setInt('space_tier', tier.clamp(0, 3));
+  }
+
   static int get mySlot => _prefs?.getInt('mytruck_slot') ?? 0;
 
   static Future<void> saveMySlot(int slot) async {

@@ -10,6 +10,7 @@ import 'progress.dart';
 import 'puzzle_screen.dart';
 import 'scenery.dart';
 import 'sfx.dart';
+import 'space_screen.dart';
 import 'stadium_screen.dart';
 import 'trucks.dart';
 import 'ui.dart';
@@ -119,10 +120,23 @@ class _HomeScreenState extends State<HomeScreen>
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
                           padding: EdgeInsets.fromLTRB(24, 4, 24, h * 0.06),
-                          itemCount: 2 + truckLevels.length + puzzleLevels.length,
+                          itemCount: 3 + truckLevels.length + puzzleLevels.length,
                           separatorBuilder: (_, __) => const SizedBox(width: 20),
                           itemBuilder: (context, k) {
                             if (k == 0) {
+                              return _FunCard(
+                                key: const Key('space-card'),
+                                title: 'Space Smash',
+                                icon: Icons.rocket_launch_rounded,
+                                color: const Color(0xFF00A86B),
+                                time: t,
+                                picture: 'assets/space/card.jpg',
+                                truck: MyTruck.load(Progress.mySlot),
+                                onTap: () => _openFun(SpaceScreen(
+                                    truck: MyTruck.load(Progress.mySlot))),
+                              );
+                            }
+                            if (k == 1) {
                               return _FunCard(
                                 key: const Key('garage-card'),
                                 title: 'Make a Truck',
@@ -133,7 +147,7 @@ class _HomeScreenState extends State<HomeScreen>
                                 onTap: () => _openFun(const GarageScreen()),
                               );
                             }
-                            if (k == 1) {
+                            if (k == 2) {
                               return _FunCard(
                                 key: const Key('stadium-card'),
                                 title: 'Truck Show',
@@ -146,7 +160,7 @@ class _HomeScreenState extends State<HomeScreen>
                                     truck: MyTruck.load(Progress.mySlot))),
                               );
                             }
-                            final i = k - 2;
+                            final i = k - 3;
                             return i < truckLevels.length
                               ? _LevelCard(
                                   index: i,
@@ -516,8 +530,11 @@ class _FunCard extends StatelessWidget {
     required this.truck,
     required this.onTap,
     this.night = false,
+    this.picture,
   });
 
+  /// Shown instead of the drawn truck.
+  final String? picture;
   final String title;
   final IconData icon;
   final Color color;
@@ -544,6 +561,10 @@ class _FunCard extends StatelessWidget {
                   : const [Color(0xFFFFF176), Color(0xFFFFB74D)],
             ),
             borderRadius: BorderRadius.circular(28),
+            image: picture == null
+                ? null
+                : DecorationImage(
+                    image: AssetImage(picture!), fit: BoxFit.cover),
             border: Border.all(color: Colors.white, width: 6),
             boxShadow: const [
               BoxShadow(color: Colors.black38, blurRadius: 12, offset: Offset(0, 6)),
@@ -552,12 +573,15 @@ class _FunCard extends StatelessWidget {
           child: Column(
             children: [
               Expanded(
-                child: CustomPaint(
-                  size: Size.infinite,
-                  painter: MyTruckPainter(truck,
-                      time: time,
-                      hop: math.sin(time * math.pi * 2).abs() * (night ? 14 : 4)),
-                ),
+                child: picture != null
+                    ? const SizedBox.expand()
+                    : CustomPaint(
+                        size: Size.infinite,
+                        painter: MyTruckPainter(truck,
+                            time: time,
+                            hop: math.sin(time * math.pi * 2).abs() *
+                                (night ? 14 : 4)),
+                      ),
               ),
               const SizedBox(height: 6),
               FittedBox(

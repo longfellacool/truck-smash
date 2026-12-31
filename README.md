@@ -11,6 +11,12 @@ Each truck goes through four steps:
 
 Finishing a build gets a spoken cheer too (it uses the phone's own text-to-speech voice). To change the name, edit `kPlayerName` in `lib/voice.dart`.
 
+### Space Smash (3D)
+
+His own truck from the garage, driving on an icy moon in real 3D. Slide a finger to steer, **ZAP!** shoots lasers that find the nearest rock, the arrow jumps. Eight smashes give rocket power. No losing.
+
+The 3D code is in `space3d/` (three.js). After changing it, run `npm install && npm run build` in that folder: it packs everything into `assets/space/index.html`, which works offline. `node shoot.mjs` plays it and takes pictures. Slower phones step down to lighter graphics by themselves.
+
 ### Make a Truck and the Truck Show
 
 - **Make a Truck** – pick a colour, pattern, face, topper and silly wheels, or roll the dice. Tap the two name words to mix a silly name (the phone says it out loud). Grown-ups can press and hold the name to type one. Three trucks are saved.
@@ -56,6 +62,7 @@ The first command only adds the `android/` folder; it does not touch the game co
 | `lib/trucks.dart` | The 6 trucks, their parts and all the truck drawing |
 | `lib/game_screen.dart` | Build, bolt and paint steps |
 | `lib/smash_screen.dart` | The driving and smashing game |
+| `lib/space_screen.dart` | Space Smash (opens the 3D world) |
 | `lib/my_truck.dart` | Home-made trucks: colours, faces, toppers, names |
 | `lib/garage_screen.dart` | Make a Truck |
 | `lib/stadium_screen.dart` | The Truck Show |
