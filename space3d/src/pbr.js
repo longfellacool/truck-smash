@@ -53,12 +53,21 @@ const RECIPES = {
   junk: [`float a=tf(u,4.),b=tf(u+.3,20.); float q=smoothstep(.50,.60,a*.75+b*.3); vec3 P=vec3(.62); h=b*.12*q-(q>.02&&q<.5?.05:0.); c=mix(P*(.75+.35*b),mix(lin(vec3(.35,.14,.07)),lin(vec3(.62,.30,.12)),b),q); r=mix(.42+.2*b,.95,q); m=mix(.1,.15,q);`, 512, 1.6],
   bark: [`float a=tf(u*vec2(1.,1.),8.); h=a; c=mix(lin(vec3(.25,.17,.11)),lin(vec3(.45,.33,.22)),a); r=.95;`, 128, 3],
 };
-const cache = new Map();
+const cache = new Map(); let shrink = 0;
+/** Lighter phones get half-size materials. */
+export const materialSize = (tier) => { shrink = tier > 1 ? 1 : 0; };
+
 
 /** A real-world material by name, with its own PBR maps. */
 export function pbr(renderer, name, { repeat = 1, color = '#ffffff', physical = false, ...rest } = {}) {
   let t = cache.get(name + repeat);
-  if (!t) { const [g, w, strength] = RECIPES[name]; t = bake(renderer, g, { w, strength }); for (const k of ['map', 'normalMap', 'orm']) t[k].repeat.setScalar(repeat); cache.set(name + repeat, t); }
+  if (!t) {
+    let src = cache.get(name);
+    if (!src) { const [g, w, strength] = RECIPES[name]; src = bake(renderer, g, { w: w >> shrink, strength }); cache.set(name, src); }
+    // The same picture on the graphics chip, used at another size.
+    t = {}; for (const k of ['map', 'normalMap', 'orm']) { const q = t[k] = src[k].clone(); q.isRenderTargetTexture = true; Object.assign(renderer.properties.get(q), renderer.properties.get(src[k])); q.repeat.setScalar(repeat); }
+    cache.set(name + repeat, t);
+  }
   const M = physical ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;
   const m = new M({ map: t.map, normalMap: t.normalMap, roughnessMap: t.orm, metalnessMap: t.orm, aoMap: t.orm, roughness: 1, metalness: 1, color, ...rest });
   m.userData.keep = true;

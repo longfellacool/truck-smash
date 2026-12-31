@@ -1,3 +1,5 @@
+import { materialSize, pbr } from './pbr.js';
+import { makeThumbs } from './thumbs.js';
 import * as THREE from 'three';
 import { Post } from './post.js';
 import { space } from './space.js';
@@ -46,11 +48,13 @@ function chipTier(gl) {
   return [t, n];
 }
 
+const T4 = ['steel', 'dark', 'rubber', 'plate'], NEEDS = new Map([[space, T4], [build, [...T4, 'concrete', 'wood']], [garage, [...T4, 'concrete', 'wood']], [show, [...T4, 'dirt', 'concrete', 'junk']], [smash, [...T4, 'dirt', 'grass', 'mud', 'concrete', 'junk', 'bark']], [wash, [...T4, 'concrete', 'tiles']]]);
+const T0 = performance.now(), since = () => ((performance.now() - T0) / 1000).toFixed(1) + 's';
 async function start({ mode = 'space', args = {}, player = 'Isaiah', tier = 0, test = false, paints = {}, names = [['Mega'], ['Truck']], truck } = {}) {
   const canvas = $('c'), breathe = () => (test ? null : new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)))); await breathe();
   await Promise.race([document.fonts.load('700 40px F'), new Promise((r) => setTimeout(r, 1500))]);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }), [chip, chipName] = chipTier(renderer.getContext()); if (!test) tier = Math.max(tier, chip); console.log('space chip:', chipName, 'level', tier);
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.NoToneMapping;
+  materialSize(tier); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.NoToneMapping;
   const post = new Post(renderer, new THREE.Scene(), new THREE.PerspectiveCamera(), tier); let checked = false, dpr = 1, slow = 0, frames = 0, last = 0, sum = 0, busy = false; const cap = [1.5, 1.15, 0.9, 0.75][tier];
   if (truck) args.look = lookOf(truck, names); args.names = names;
 
@@ -60,9 +64,11 @@ async function start({ mode = 'space', args = {}, player = 'Isaiah', tier = 0, t
     /** Moves to another part of the game without reloading. */
     async go(next, a = {}) {
       if (busy) return; busy = true; document.body.classList.remove('ready'); if (!test) await new Promise((r) => setTimeout(r, 260)); const old = E.mode; E.mode = null; if (old) { E.trash(old.scene); old.dispose(); } ui.reset(); tell('engine', -1); await breathe();
-      const m = await next(E, { names, ...a }); post.scene = m.scene; post.camera = m.camera; post.first = true; E.mode = m; fit(); m.step(1 / 60); await breathe();
-      if (!test) await renderer.compileAsync(m.scene, m.camera); await breathe(); if (!checked) { checked = true; const gl = renderer.getContext(); console.log('space check:', post.settle(), '| error', gl.getError(), '| calls', renderer.info.render.calls); } else post.render(1 / 60, 0, 0);
-      console.log('space mode', next.name, 'geometries', renderer.info.memory.geometries, 'textures', renderer.info.memory.textures); last = 0; frames = sum = 0; busy = false; document.body.classList.add('ready');
+      // One material at a time, so the phone stays awake while loading.
+      for (const n of NEEDS.get(next) || []) { pbr(renderer, n); await breathe(); }
+      const m = await next(E, { names, ...a }); console.log('space made', since()); post.scene = m.scene; post.camera = m.camera; post.first = true; E.mode = m; fit(); m.step(1 / 60); await breathe();
+      if (!test) await renderer.compileAsync(m.scene, m.camera); console.log('space compiled', since()); await breathe(); if (!checked) { checked = true; const gl = renderer.getContext(); console.log('space check:', post.settle(), '| error', gl.getError(), '| calls', renderer.info.render.calls); } else post.render(1 / 60, 0, 0);
+      console.log('space mode', next.name, 'geometries', renderer.info.memory.geometries, 'textures', renderer.info.memory.textures, 'at', since()); last = 0; frames = sum = 0; busy = false; document.body.classList.add('ready');
     },
     /** Takes a clean photo of the truck for the home screen. */
     snap(key, before, { pos, look, fov }) {
@@ -81,7 +87,7 @@ async function start({ mode = 'space', args = {}, player = 'Isaiah', tier = 0, t
   $('home').addEventListener('pointerdown', () => { if (E.mode && E.mode.leave) E.mode.leave(); });
   canvas.addEventListener('webglcontextlost', () => tell('fail', 'lost')); window.setName = (t) => E.setName && E.setName(t);
   await E.go(MODES[mode], args);
-  if (test) window.T = { E, MODES, get m() { return E.mode; }, get st() { return E.mode.st; }, go: (n, a) => E.go(MODES[n], a), step: (dt) => E.mode.step(dt), draw: (dt) => post.render(dt, E.mode.st.t, E.mode.flash || 0), renderer }; else requestAnimationFrame(frame);
+  if (test) window.T = { E, makeThumbs, MODES, get m() { return E.mode; }, get st() { return E.mode.st; }, go: (n, a) => E.go(MODES[n], a), step: (dt) => E.mode.step(dt), draw: (dt) => post.render(dt, E.mode.st.t, E.mode.flash || 0), renderer }; else requestAnimationFrame(frame);
 }
 
 window.startGame = (o) => start(o).catch((e) => { console.error('space failed', e && e.stack); tell('fail', String(e)); });
